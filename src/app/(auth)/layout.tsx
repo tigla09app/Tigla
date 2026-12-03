@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Camera, Ruler, Wallet } from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { Credit } from '@/components/Credit';
 
 const points = [
   { Icon: Ruler, t: 'Les mesures retrouvées en un instant, avec leur historique.' },
@@ -29,7 +30,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             ))}
           </ul>
         </div>
-        <p className="relative text-sm text-white/50">Une solution digiapro.com</p>
+        <p className="relative text-sm text-white/50"><Credit /></p>
       </aside>
       <main className="relative flex min-h-screen items-center justify-center px-5 py-12 sm:px-10">
         <ThemeToggle className="absolute right-4 top-4" />

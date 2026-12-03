@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Bell, CalendarDays, Camera, Check, Ruler, ShieldCheck, Smartphone, Users, Wallet } from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { Credit } from '@/components/Credit';
 
 const etapes = ['Nouvelle', 'Confection', 'Essayage', 'Prête', 'Livrée'];
 
@@ -90,7 +91,7 @@ export default function Accueil() {
       <footer className="bg-night text-white">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-5 py-10 sm:flex-row sm:items-center">
           <Logo size={34} />
-          <p className="text-sm text-white/60">© 2026 TIGLA · Une solution digiapro.com</p>
+          <p className="text-sm text-white/60">© 2026 TIGLA · <Credit /></p>
         </div>
       </footer>
     </div>

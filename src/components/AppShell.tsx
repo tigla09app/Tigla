@@ -66,10 +66,10 @@ export function AppShell({ atelier, roleLabel, planLabel, user, children }: Prop
         <header className="pt-safe sticky top-0 z-30 border-b border-line bg-canvas/85 backdrop-blur-md">
           <div className="flex h-16 items-center gap-3 px-4 md:px-8 lg:px-10">
             <Link href="/tableau-de-bord" className="flex items-center gap-2.5 md:hidden" aria-label="Accueil"><LogoMark size={34} /><span className="max-w-[9rem] truncate font-display text-base font-semibold">{atelier.nom}</span></Link>
-            <div className="relative hidden max-w-md flex-1 md:block">
+            <form action="/clients" method="get" role="search" className="relative hidden max-w-md flex-1 md:block">
               <Search size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
-              <input disabled className="input cursor-not-allowed bg-surface2 pl-10" placeholder="Rechercher un client ou une commande (bientôt)" aria-label="Recherche, bientôt disponible" />
-            </div>
+              <input name="q" className="input bg-surface2 pl-10" placeholder="Rechercher un client (nom, téléphone)" aria-label="Rechercher un client" autoComplete="off" />
+            </form>
             <div className="ml-auto flex items-center gap-1">
               <ThemeToggle />
               <Link href="/parametres" className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-b from-gold-bright to-gold text-sm font-bold text-night md:hidden" aria-label="Mon profil">{initiales(user.nom || user.email)}</Link>

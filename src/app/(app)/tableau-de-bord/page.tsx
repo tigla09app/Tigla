@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Calendar, CheckCircle2, Circle, Plus, Scissors, UserPlus, Wallet } from 'lucide-react';
+import { Calendar, CheckCircle2, Circle, Scissors, UserPlus, Wallet } from 'lucide-react';
 import { getContexte } from '@/lib/session';
 
 export const metadata: Metadata = { title: 'Tableau de bord' };
@@ -11,10 +11,13 @@ function salutation() {
 }
 
 export default async function Page() {
-  const { profil, membre } = await getContexte();
+  const { supabase, profil, membre } = await getContexte();
+  const { count: nbClients } = await supabase.from('clients').select('id', { count: 'exact', head: true })
+    .eq('atelier_id', membre!.atelier.id).is('client_principal_id', null).is('archive_le', null);
+  const clients = nbClients ?? 0;
   const prenom = (profil?.nom_complet ?? '').split(' ')[0];
   const stats = [
-    { l: 'Clients', v: '0' },
+    { l: 'Clients', v: String(clients) },
     { l: 'Nouvelles commandes', v: '0' },
     { l: 'En cours', v: '0' },
     { l: 'Prêtes', v: '0' },
@@ -23,13 +26,13 @@ export default async function Page() {
   ];
   const etapes = [
     { t: 'Ouvrir votre atelier', ok: true },
-    { t: 'Ajouter votre premier client', ok: false, v: 'V2' },
+    { t: 'Ajouter votre premier client', ok: clients > 0 },
     { t: 'Enregistrer des mesures', ok: false, v: 'V3' },
     { t: 'Créer votre première commande', ok: false, v: 'V4' },
     { t: 'Enregistrer une avance', ok: false, v: 'V5' },
   ];
   const actions = [
-    { l: 'Nouveau client', Icon: UserPlus }, { l: 'Nouvelle commande', Icon: Scissors },
+    { l: 'Nouveau client', Icon: UserPlus, href: '/clients/nouveau' }, { l: 'Nouvelle commande', Icon: Scissors },
     { l: 'Saisir un paiement', Icon: Wallet }, { l: 'Calendrier', Icon: Calendar },
   ];
 
@@ -50,9 +53,9 @@ export default async function Page() {
       </section>
 
       <div className="mt-6 flex flex-wrap gap-3">
-        {actions.map(({ l, Icon }) => (
-          <button key={l} disabled title="Disponible dans une prochaine étape" className="btn btn-secondary"><Icon size={17} />{l}</button>
-        ))}
+        {actions.map(({ l, Icon, href }: any) => href
+          ? <Link key={l} href={href} className="btn btn-primary"><Icon size={17} />{l}</Link>
+          : <button key={l} disabled title="Disponible dans une prochaine étape" className="btn btn-secondary"><Icon size={17} />{l}</button>)}
       </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[1.3fr_1fr]">
