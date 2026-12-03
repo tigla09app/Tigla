@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="144" viewBox="0 0 280 72" fill="none">
+  <defs>
+    <linearGradient id="b" x1="10" y1="4" x2="62" y2="68" gradientUnits="userSpaceOnUse"><stop stop-color="#273170"/><stop offset="1" stop-color="#0E1334"/></linearGradient>
+    <linearGradient id="g" x1="18" y1="18" x2="54" y2="58" gradientUnits="userSpaceOnUse"><stop stop-color="#F6DC9B"/><stop offset=".5" stop-color="#D9A94D"/><stop offset="1" stop-color="#A87424"/></linearGradient>
+  </defs>
+  <g transform="translate(4 4)">
+    <rect x="1.5" y="1.5" width="61" height="61" rx="18" fill="url(#b)" stroke="#D9A94D" stroke-opacity=".35"/>
+    <path d="M15 19H49" stroke="url(#g)" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="6.5 4.5"/>
+    <path d="M29.6 26C29.6 23.6 30.6 22.4 32 22.4C33.4 22.4 34.4 23.6 34.4 26L33.1 47L32 54L30.9 47Z" fill="url(#g)"/>
+    <ellipse cx="32" cy="27" rx="1" ry="2.1" fill="#101536"/>
+    <path d="M32 27C32 37 46 33 46 43.5C46 50 38.5 50.5 36.5 45.5" stroke="url(#g)" stroke-width="1.8" stroke-linecap="round"/>
+  </g>
+  <text x="86" y="45" font-family="'Bricolage Grotesque','Helvetica Neue',Arial,sans-serif" font-size="34" font-weight="700" letter-spacing="5" fill="#F4F3EF">TIGLA</text>
+  <text x="87" y="60" font-family="'Figtree','Helvetica Neue',Arial,sans-serif" font-size="8.5" letter-spacing="1.2" fill="#D9A94D">L’atelier, bien tenu.</text>
+</svg>

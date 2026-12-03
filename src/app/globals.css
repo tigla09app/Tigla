@@ -1,0 +1,77 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Palette « Indigo & fil d’or » : indigo de teinture, fil d’or, rouge garance pour les urgences. */
+:root {
+  --canvas: 244 243 239;
+  --surface: 255 255 255;
+  --surface-2: 236 236 242;
+  --ink: 20 24 56;
+  --muted: 102 107 138;
+  --line: 223 224 234;
+  --gold: 154 107 22;
+  --gold-bright: 217 169 77;
+  --gold-deep: 112 75 12;
+  --indigo: 37 46 106;
+  --indigo-soft: 228 231 247;
+  --success: 28 128 94;
+  --warn: 196 112 16;
+  --danger: 184 56 44;
+  --shadow: 18 24 70;
+}
+.dark {
+  --canvas: 12 16 48;
+  --surface: 21 27 66;
+  --surface-2: 30 38 82;
+  --ink: 240 238 230;
+  --muted: 160 166 200;
+  --line: 45 54 104;
+  --gold: 230 188 98;
+  --gold-bright: 244 208 135;
+  --gold-deep: 190 140 50;
+  --indigo: 140 156 240;
+  --indigo-soft: 36 46 100;
+  --success: 78 198 154;
+  --warn: 242 172 72;
+  --danger: 244 120 104;
+  --shadow: 0 0 0;
+}
+
+@layer base {
+  html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+  html.dark { color-scheme: dark; }
+  body { @apply bg-canvas font-sans text-ink antialiased; }
+  h1, h2, h3 { @apply font-display; letter-spacing: -0.02em; }
+  ::selection { background: rgb(var(--gold-bright) / 0.35); }
+  :focus-visible { outline: 2px solid rgb(var(--gold-bright)); outline-offset: 2px; }
+}
+
+@layer components {
+  .btn { @apply inline-flex select-none items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition duration-200 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-60; }
+  .btn-primary { @apply bg-gradient-to-b from-gold-bright to-gold text-night shadow-glow hover:brightness-105; }
+  .btn-night { @apply bg-night text-white hover:bg-night-2; }
+  .btn-secondary { @apply border border-line bg-surface text-ink hover:bg-surface2; }
+  .btn-ghost { @apply text-muted hover:bg-surface2 hover:text-ink; }
+  .btn-icon { @apply inline-flex h-10 w-10 items-center justify-center rounded-xl text-muted transition hover:bg-surface2 hover:text-ink; }
+  .input { @apply w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink transition placeholder:text-muted/70 focus:border-gold-bright focus:outline-none focus:ring-4 focus:ring-gold-bright/20 disabled:opacity-60; }
+  .label { @apply mb-1.5 block text-sm font-medium text-ink; }
+  .card { @apply rounded-2xl border border-line bg-surface shadow-soft; }
+  .badge { @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold; }
+  /* Motif inspiré du pagne imprimé : points d’or sur cercles garance, fond indigo. */
+  .pagne {
+    background-color: #1a2250;
+    background-image:
+      radial-gradient(circle at 50% 50%, #e6bc62 0 17%, transparent 18%),
+      radial-gradient(circle at 50% 50%, #b8382c 0 38%, transparent 39%),
+      radial-gradient(circle at 0% 0%, #e6bc62 0 9%, transparent 10%),
+      radial-gradient(circle at 100% 100%, #e6bc62 0 9%, transparent 10%);
+    background-size: 30px 30px;
+  }
+  .pt-safe { padding-top: env(safe-area-inset-top); }
+  .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
