@@ -1,9 +1,11 @@
 import { redirect } from 'next/navigation';
 import { AppShell } from '@/components/AppShell';
+import { ErreurAtelier } from '@/components/ErreurAtelier';
 import { getContexte, PLANS, ROLES } from '@/lib/session';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const { user, profil, membre } = await getContexte();
+  const { user, profil, membre, erreur } = await getContexte();
+  if (erreur) return <ErreurAtelier message={erreur} />;
   if (!membre) redirect('/onboarding');
   return (
     <AppShell

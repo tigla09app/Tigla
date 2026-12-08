@@ -6,6 +6,7 @@ export type Contexte = {
   supabase: ReturnType<typeof createClient>;
   user: { id: string; email?: string };
   profil: { nom_complet: string | null; telephone: string | null } | null;
+  erreur: string | null;
   membre: {
     role: 'proprietaire' | 'gestionnaire' | 'collaborateur';
     atelier: { id: string; nom: string; type: string; plan: string; ville: string | null; telephone: string | null; statut: string };
@@ -18,7 +19,7 @@ export const getContexte = cache(async (): Promise<Contexte> => {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect('/connexion');
 
-  const { data: membre } = await supabase
+  const { data: membre, error: erreurMembre } = await supabase
     .from('membres_atelier')
     .select('role, atelier:ateliers(id, nom, type, plan, ville, telephone, statut)')
     .eq('user_id', user.id)
@@ -32,7 +33,10 @@ export const getContexte = cache(async (): Promise<Contexte> => {
     .eq('id', user.id)
     .maybeSingle();
 
-  return { supabase, user: { id: user.id, email: user.email }, profil, membre: (membre as any) ?? null };
+  const m = (membre as any) ?? null;
+  // Un atelier dont les détails ne sont pas lisibles est une anomalie de droits, pas un compte « sans atelier ».
+  const erreur = erreurMembre ? erreurMembre.message : m && !m.atelier ? 'Votre atelier existe mais ses informations ne sont pas lisibles (droits d’accès).' : null;
+  return { supabase, user: { id: user.id, email: user.email }, profil, membre: erreur ? null : m, erreur };
 });
 
 export const ROLES: Record<string, string> = {

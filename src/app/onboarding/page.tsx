@@ -2,12 +2,14 @@ import { redirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import { Logo } from '@/components/Logo';
 import { OnboardingForm } from '@/components/AtelierForms';
+import { ErreurAtelier } from '@/components/ErreurAtelier';
 import { getContexte } from '@/lib/session';
 
 export const metadata: Metadata = { title: 'Ouvrir mon atelier' };
 
 export default async function Page() {
-  const { membre, profil } = await getContexte();
+  const { membre, profil, erreur } = await getContexte();
+  if (erreur) return <ErreurAtelier message={erreur} />;
   if (membre) redirect('/tableau-de-bord');
   const prenom = (profil?.nom_complet ?? '').split(' ')[0];
   return (

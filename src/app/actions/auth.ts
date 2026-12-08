@@ -84,7 +84,7 @@ export async function creerAtelier(_: FormState, fd: FormData): Promise<FormStat
     p_telephone: txt(fd, 'telephone') || null,
   });
   if (error) return { error: error.message };
-  redirect('/tableau-de-bord');
+  redirect('/tableau-de-bord?bienvenue=1');
 }
 
 export async function modifierAtelier(_: FormState, fd: FormData): Promise<FormState> {
