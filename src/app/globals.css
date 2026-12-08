@@ -72,6 +72,16 @@
   .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
 }
 
+/* Application installée (PWA) : comportement d'application native */
+html { -webkit-tap-highlight-color: transparent; }
+@media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui) {
+  html, body { overscroll-behavior-y: none; }
+  body { -webkit-touch-callout: none; }
+  a, button, nav, header, aside { -webkit-user-select: none; user-select: none; }
+  input, textarea { -webkit-user-select: text; user-select: text; }
+}
+.is-standalone html, html.is-standalone body { overscroll-behavior-y: none; }
+
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }

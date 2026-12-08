@@ -15,6 +15,8 @@ export default async function Page() {
   const { count: nbClients } = await supabase.from('clients').select('id', { count: 'exact', head: true })
     .eq('atelier_id', membre!.atelier.id).is('client_principal_id', null).is('archive_le', null);
   const clients = nbClients ?? 0;
+  const { count: nbMesures } = await supabase.from('fiches_mesures').select('id', { count: 'exact', head: true }).eq('atelier_id', membre!.atelier.id);
+  const mesures = nbMesures ?? 0;
   const prenom = (profil?.nom_complet ?? '').split(' ')[0];
   const stats = [
     { l: 'Clients', v: String(clients) },
@@ -27,7 +29,7 @@ export default async function Page() {
   const etapes = [
     { t: 'Ouvrir votre atelier', ok: true },
     { t: 'Ajouter votre premier client', ok: clients > 0 },
-    { t: 'Enregistrer des mesures', ok: false, v: 'V3' },
+    { t: 'Enregistrer des mesures', ok: mesures > 0 },
     { t: 'Créer votre première commande', ok: false, v: 'V4' },
     { t: 'Enregistrer une avance', ok: false, v: 'V5' },
   ];

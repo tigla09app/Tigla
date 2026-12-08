@@ -1,6 +1,6 @@
 # TIGLA · Plateforme de gestion des ateliers de couture
 
-Version **V2** : V0 (identité visuelle), V1 (fondations) et V2 (clients, profils familiaux, recherche, anti-doublons).
+Version **V3** : V0 (identité), V1 (fondations), V2 (clients, familles, anti-doublons) et V3 (mensurations avec historique, installation PWA).
 
 ## Contenu
 - `src/` : application Next.js 14 (App Router) + Tailwind

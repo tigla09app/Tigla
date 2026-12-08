@@ -5,6 +5,7 @@ import { Archive, ArchiveRestore, ArrowLeft, MapPin, Pencil, Phone, Plus, Ruler,
 import { getContexte } from '@/lib/session';
 import { archiverClient, restaurerClient } from '@/app/actions/clients';
 import { CATEGORIES, estUuid, initiales, RELATIONS } from '@/lib/clients';
+import { CHAMPS, fmt, MODELES, ORDRE } from '@/lib/mesures';
 
 export const metadata: Metadata = { title: 'Fiche client' };
 
@@ -22,6 +23,10 @@ export default async function Page({ params }: { params: { id: string } }) {
     estProche ? supabase.from('clients').select('id, nom, prenom, telephone').eq('id', idPrincipal).maybeSingle() : Promise.resolve({ data: null }),
     supabase.from('clients').select('id, nom, prenom, relation, categorie, archive_le').eq('client_principal_id', idPrincipal).order('prenom'),
   ]);
+  const { data: derniere, count: nbFiches } = await supabase.from('fiches_mesures')
+    .select('modele, mesures, champs_perso, prise_le', { count: 'exact' }).eq('client_id', c.id)
+    .order('prise_le', { ascending: false }).order('cree_le', { ascending: false }).limit(1).maybeSingle();
+  const apercu = derniere ? ORDRE.filter((k) => (derniere.mesures as any)[k] !== undefined).slice(0, 4) : [];
   const archive = !!c.archive_le;
   const famille = (proches ?? []).filter((p) => p.id !== c.id);
 
@@ -92,15 +97,44 @@ export default async function Page({ params }: { params: { id: string } }) {
           )}
         </section>
 
-        <section className="card divide-y divide-line">
-          {[{ Icon: Ruler, t: 'Mesures', v: 'V3' }, { Icon: Scissors, t: 'Commandes', v: 'V4' }, { Icon: Wallet, t: 'Paiements', v: 'V5' }].map(({ Icon, t, v }) => (
-            <div key={t} className="flex items-center gap-3.5 p-5">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface2 text-muted"><Icon size={19} /></span>
-              <div><p className="font-semibold">{t}</p><p className="text-sm text-muted">Historique disponible bientôt</p></div>
-              <span className="badge ml-auto bg-gold-bright/20 text-gold">{v}</span>
+        <div className="space-y-6">
+          <section className="card p-6">
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-soft text-indigo"><Ruler size={19} /></span>
+              <h2 className="text-xl font-bold">Mesures</h2>
+              {derniere && <span className="badge ml-auto bg-surface2 text-muted">{nbFiches} prise{(nbFiches ?? 0) > 1 ? 's' : ''}</span>}
             </div>
-          ))}
-        </section>
+            {derniere ? (
+              <>
+                <p className="mt-4 text-sm text-muted">Dernière prise le {new Date(derniere.prise_le + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })} · {MODELES[derniere.modele]?.label}</p>
+                <dl className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-line">
+                  {apercu.map((k) => (
+                    <div key={k} className="bg-surface px-3.5 py-2.5"><dt className="text-xs text-muted">{CHAMPS[k]}</dt><dd className="font-display text-lg font-bold">{fmt((derniere.mesures as any)[k])} <span className="text-xs font-medium text-muted">cm</span></dd></div>
+                  ))}
+                </dl>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <Link href={`/clients/${c.id}/mesures`} className="btn btn-secondary py-2">Voir l’historique</Link>
+                  <Link href={`/clients/${c.id}/mesures/nouvelle`} className="btn btn-primary py-2"><Plus size={16} />Nouvelle prise</Link>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="mt-4 text-sm text-muted">Aucune mesure enregistrée. Prenez-les une fois, retrouvez-les à chaque commande.</p>
+                <Link href={`/clients/${c.id}/mesures/nouvelle`} className="btn btn-primary mt-4 py-2"><Plus size={16} />Prendre les mesures</Link>
+              </>
+            )}
+          </section>
+
+          <section className="card divide-y divide-line">
+            {[{ Icon: Scissors, t: 'Commandes', v: 'V4' }, { Icon: Wallet, t: 'Paiements', v: 'V5' }].map(({ Icon, t, v }) => (
+              <div key={t} className="flex items-center gap-3.5 p-5">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface2 text-muted"><Icon size={19} /></span>
+                <div><p className="font-semibold">{t}</p><p className="text-sm text-muted">Historique disponible bientôt</p></div>
+                <span className="badge ml-auto bg-gold-bright/20 text-gold">{v}</span>
+              </div>
+            ))}
+          </section>
+        </div>
       </div>
     </>
   );

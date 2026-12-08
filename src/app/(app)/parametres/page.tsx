@@ -3,6 +3,7 @@ import { Crown, Users } from 'lucide-react';
 import { PageHeader } from '@/components/ComingSoon';
 import { AtelierSettingsForm, ProfilForm } from '@/components/AtelierForms';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { InstallCard } from '@/components/Pwa';
 import { getContexte, PLANS, ROLES, TYPES_ATELIER } from '@/lib/session';
 
 export const metadata: Metadata = { title: 'Paramètres' };
@@ -35,6 +36,11 @@ export default async function Page() {
             <p className="text-sm text-muted">Passez du thème clair au thème sombre. Votre choix est mémorisé sur cet appareil.</p>
             <ThemeToggle className="border border-line" />
           </div>
+        </section>
+
+        <section className="card p-6">
+          <h2 className="text-xl font-bold">Application</h2>
+          <div className="mt-4"><InstallCard /></div>
         </section>
 
         <section className="card p-6">

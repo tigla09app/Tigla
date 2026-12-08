@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Bricolage_Grotesque, Figtree } from 'next/font/google';
 import './globals.css';
+import { InstallPrompt, PwaProvider } from '@/components/Pwa';
 
 const display = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-display', display: 'swap' });
 const sans = Figtree({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
@@ -9,6 +10,9 @@ export const metadata: Metadata = {
   title: { default: 'TIGLA · Gestion d’atelier de couture', template: '%s · TIGLA' },
   description: 'Clients, mesures, tissus, commandes, délais et paiements : tout votre atelier de couture au même endroit.',
   applicationName: 'TIGLA',
+  appleWebApp: { capable: true, title: 'TIGLA', statusBarStyle: 'black' },
+  formatDetection: { telephone: false },
+  other: { 'mobile-web-app-capable': 'yes' },
 };
 
 export const viewport: Viewport = {
@@ -24,7 +28,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="fr" suppressHydrationWarning className={`${display.variable} ${sans.variable}`}>
       <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
-      <body>{children}</body>
+      <body>
+        <PwaProvider>
+          {children}
+          <InstallPrompt />
+        </PwaProvider>
+      </body>
     </html>
   );
 }
