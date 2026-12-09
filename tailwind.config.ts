@@ -30,9 +30,10 @@ const config: Config = {
         glow: '0 8px 28px -8px rgb(var(--gold) / .55)',
       },
       keyframes: {
+        barre: { '0%': { transform: 'translateX(-100%)' }, '100%': { transform: 'translateX(320%)' } },
         rise: { from: { opacity: '0', transform: 'translateY(10px)' }, to: { opacity: '1', transform: 'none' } },
       },
-      animation: { rise: 'rise .6s cubic-bezier(.2,.7,.2,1) both' },
+      animation: { barre: 'barre 1.1s ease-in-out infinite', rise: 'rise .6s cubic-bezier(.2,.7,.2,1) both' },
     },
   },
   plugins: [],

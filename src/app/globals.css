@@ -74,6 +74,7 @@
 
 /* Application installée (PWA) : comportement d'application native */
 html { -webkit-tap-highlight-color: transparent; }
+a, button, summary, label, select { touch-action: manipulation; }
 @media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui) {
   html, body { overscroll-behavior-y: none; }
   body { -webkit-touch-callout: none; }

@@ -23,7 +23,10 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  const { data: { user } } = await supabase.auth.getUser();
+  // Lecture locale de la session (rafraîchie si expirée) : aucun aller-retour réseau à chaque page.
+  // La vérification complète de l'identité est faite côté serveur dans getContexte().
+  const { data: { session } } = await supabase.auth.getSession();
+  const user = session ? true : null;
   const path = request.nextUrl.pathname;
   const estProtegee = PROTEGEES.some((p) => path === p || path.startsWith(p + '/'));
 

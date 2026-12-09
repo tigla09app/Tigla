@@ -1,53 +1,70 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { LogOut, Search, Settings } from 'lucide-react';
-import { Logo, LogoMark } from '@/components/Logo';
+import { Avatar } from '@/components/Avatar';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { UserMenu } from '@/components/UserMenu';
 import { NAV } from '@/lib/nav';
 import { signOut } from '@/app/actions/auth';
 
 type Props = {
-  atelier: { nom: string; plan: string };
+  atelier: { nom: string; logoUrl: string | null };
   roleLabel: string;
   planLabel: string;
-  user: { nom: string; email: string };
+  user: { nom: string; email: string; photoUrl: string | null };
   children: React.ReactNode;
 };
 
-const initiales = (nom: string) => nom.split(/\s+/).filter(Boolean).slice(0, 2).map((s) => s[0]?.toUpperCase()).join('') || 'T';
-
 export function AppShell({ atelier, roleLabel, planLabel, user, children }: Props) {
   const path = usePathname();
-  const actif = (href: string) => path === href || path.startsWith(href + '/');
+  // Retour visuel immédiat au toucher : la rubrique visée s'allume avant même l'arrivée de la page
+  const [attente, setAttente] = useState<string | null>(null);
+  useEffect(() => { setAttente(null); }, [path]);
+  useEffect(() => {
+    if (!attente) return;
+    const t = setTimeout(() => setAttente(null), 10000);
+    return () => clearTimeout(t);
+  }, [attente]);
+
+  const courant = attente ?? path;
+  const actif = (href: string) => courant === href || courant.startsWith(href + '/');
+  const aller = (href: string) => () => { if (path !== href) setAttente(href); };
 
   return (
     <div className="min-h-screen">
-      {/* Barre latérale : réduite sur tablette, complète sur ordinateur */}
+      {attente && (
+        <div className="fixed inset-x-0 top-0 z-[80] h-[3px] overflow-hidden bg-gold-bright/20" role="progressbar" aria-label="Chargement">
+          <div className="h-full w-1/3 animate-barre rounded-full bg-gold-bright" />
+        </div>
+      )}
+
+      {/* Barre latérale : réduite sur tablette, complète sur ordinateur. Espace de l'atelier : pas de logo TIGLA. */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-20 flex-col bg-night text-white md:flex lg:w-72">
-        <div className="flex h-20 items-center justify-center px-4 lg:justify-start lg:px-6">
-          <Link href="/tableau-de-bord" aria-label="Accueil"><span className="hidden lg:block"><Logo size={38} /></span><span className="lg:hidden"><LogoMark size={40} /></span></Link>
-        </div>
-        <div className="mx-4 mb-4 hidden rounded-2xl bg-white/5 p-4 lg:block">
-          <p className="truncate font-display text-base font-semibold">{atelier.nom}</p>
-          <p className="mt-0.5 text-xs text-white/60">{roleLabel} · Formule {planLabel}</p>
-        </div>
+        <Link href="/tableau-de-bord" onClick={aller('/tableau-de-bord')} className="mx-3 mb-3 mt-4 flex items-center justify-center gap-3.5 rounded-2xl p-2 hover:bg-white/5 lg:justify-start lg:p-3" aria-label="Accueil de l’atelier">
+          <Avatar url={atelier.logoUrl} nom={atelier.nom} size={48} forme="carre" />
+          <span className="hidden min-w-0 lg:block">
+            <span className="block truncate font-display text-base font-semibold">{atelier.nom}</span>
+            <span className="block truncate text-xs text-white/60">{roleLabel} · {planLabel}</span>
+          </span>
+        </Link>
         <nav className="flex-1 space-y-1 px-3" aria-label="Navigation principale">
           {NAV.map(({ href, label, icon: Icon }) => (
-            <Link key={href} href={href} title={label} aria-current={actif(href) ? 'page' : undefined}
+            <Link key={href} href={href} title={label} onClick={aller(href)} aria-current={actif(href) ? 'page' : undefined}
               className={`relative flex h-12 items-center justify-center gap-3.5 rounded-xl text-[15px] font-medium transition lg:justify-start lg:px-4 ${actif(href) ? 'bg-gold-bright/15 text-gold-bright' : 'text-white/65 hover:bg-white/5 hover:text-white'}`}>
-              {actif(href) && <span className="absolute left-0 top-3 bottom-3 w-1 rounded-r bg-gold-bright" />}
+              {actif(href) && <span className="absolute bottom-3 left-0 top-3 w-1 rounded-r bg-gold-bright" />}
               <Icon size={20} /><span className="hidden lg:inline">{label}</span>
             </Link>
           ))}
         </nav>
         <div className="space-y-1 p-3">
-          <Link href="/parametres" title="Paramètres" aria-current={actif('/parametres') ? 'page' : undefined}
+          <Link href="/parametres" title="Paramètres" onClick={aller('/parametres')} aria-current={actif('/parametres') ? 'page' : undefined}
             className={`flex h-12 items-center justify-center gap-3.5 rounded-xl text-[15px] font-medium transition lg:justify-start lg:px-4 ${actif('/parametres') ? 'bg-gold-bright/15 text-gold-bright' : 'text-white/65 hover:bg-white/5 hover:text-white'}`}>
             <Settings size={20} /><span className="hidden lg:inline">Paramètres</span>
           </Link>
           <div className="flex items-center gap-3 rounded-xl p-2 lg:bg-white/5 lg:p-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-gold-bright to-gold text-sm font-bold text-night">{initiales(user.nom || user.email)}</span>
+            <Avatar url={user.photoUrl} nom={user.nom || user.email} size={40} />
             <div className="hidden min-w-0 flex-1 lg:block">
               <p className="truncate text-sm font-semibold">{user.nom || 'Mon compte'}</p>
               <p className="truncate text-xs text-white/55">{user.email}</p>
@@ -63,16 +80,19 @@ export function AppShell({ atelier, roleLabel, planLabel, user, children }: Prop
       </aside>
 
       <div className="md:pl-20 lg:pl-72">
-        <header className="pt-safe sticky top-0 z-30 border-b border-line bg-canvas/85 backdrop-blur-md">
+        <header className="pt-safe sticky top-0 z-30 border-b border-line bg-canvas/95 md:backdrop-blur-md">
           <div className="flex h-16 items-center gap-3 px-4 md:px-8 lg:px-10">
-            <Link href="/tableau-de-bord" className="flex items-center gap-2.5 md:hidden" aria-label="Accueil"><LogoMark size={34} /><span className="max-w-[9rem] truncate font-display text-base font-semibold">{atelier.nom}</span></Link>
+            <Link href="/tableau-de-bord" onClick={aller('/tableau-de-bord')} className="flex min-w-0 items-center gap-2.5 md:hidden" aria-label="Accueil">
+              <Avatar url={atelier.logoUrl} nom={atelier.nom} size={36} forme="carre" />
+              <span className="max-w-[11rem] truncate font-display text-base font-semibold">{atelier.nom}</span>
+            </Link>
             <form action="/clients" method="get" role="search" className="relative hidden max-w-md flex-1 md:block">
               <Search size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
               <input name="q" className="input bg-surface2 pl-10" placeholder="Rechercher un client (nom, téléphone)" aria-label="Rechercher un client" autoComplete="off" />
             </form>
-            <div className="ml-auto flex items-center gap-1">
+            <div className="ml-auto flex items-center gap-2">
               <ThemeToggle />
-              <Link href="/parametres" className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-b from-gold-bright to-gold text-sm font-bold text-night md:hidden" aria-label="Mon profil">{initiales(user.nom || user.email)}</Link>
+              <UserMenu nom={user.nom} email={user.email} photoUrl={user.photoUrl} />
             </div>
           </div>
         </header>
@@ -80,12 +100,12 @@ export function AppShell({ atelier, roleLabel, planLabel, user, children }: Prop
       </div>
 
       {/* Navigation basse sur smartphone */}
-      <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 backdrop-blur-md md:hidden" aria-label="Navigation principale">
+      <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface md:hidden" aria-label="Navigation principale">
         <ul className="grid grid-cols-5">
           {NAV.map(({ href, label, icon: Icon }) => (
             <li key={href}>
-              <Link href={href} aria-current={actif(href) ? 'page' : undefined}
-                className={`flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium transition ${actif(href) ? 'text-gold' : 'text-muted'}`}>
+              <Link href={href} onClick={aller(href)} aria-current={actif(href) ? 'page' : undefined}
+                className={`flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium transition active:bg-surface2 ${actif(href) ? 'text-gold' : 'text-muted'}`}>
                 <span className={`flex h-7 w-12 items-center justify-center rounded-full transition ${actif(href) ? 'bg-gold-bright/20' : ''}`}><Icon size={20} /></span>
                 {label}
               </Link>

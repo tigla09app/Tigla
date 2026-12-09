@@ -6,6 +6,8 @@ import { getContexte } from '@/lib/session';
 import { archiverClient, restaurerClient } from '@/app/actions/clients';
 import { CATEGORIES, estUuid, initiales, RELATIONS } from '@/lib/clients';
 import { CHAMPS, fmt, MODELES, ORDRE } from '@/lib/mesures';
+import { STATUT } from '@/lib/statuts';
+import { dateCourte } from '@/lib/commandes';
 
 export const metadata: Metadata = { title: 'Fiche client' };
 
@@ -27,6 +29,7 @@ export default async function Page({ params }: { params: { id: string } }) {
     .select('modele, mesures, champs_perso, prise_le', { count: 'exact' }).eq('client_id', c.id)
     .order('prise_le', { ascending: false }).order('cree_le', { ascending: false }).limit(1).maybeSingle();
   const apercu = derniere ? ORDRE.filter((k) => (derniere.mesures as any)[k] !== undefined).slice(0, 4) : [];
+  const { data: commandes } = await supabase.from('commandes').select('id, reference, statut, date_livraison_prevue').eq('client_id', c.id).order('cree_le', { ascending: false }).limit(5);
   const archive = !!c.archive_le;
   const famille = (proches ?? []).filter((p) => p.id !== c.id);
 
@@ -125,14 +128,26 @@ export default async function Page({ params }: { params: { id: string } }) {
             )}
           </section>
 
-          <section className="card divide-y divide-line">
-            {[{ Icon: Scissors, t: 'Commandes', v: 'V4' }, { Icon: Wallet, t: 'Paiements', v: 'V5' }].map(({ Icon, t, v }) => (
-              <div key={t} className="flex items-center gap-3.5 p-5">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface2 text-muted"><Icon size={19} /></span>
-                <div><p className="font-semibold">{t}</p><p className="text-sm text-muted">Historique disponible bientôt</p></div>
-                <span className="badge ml-auto bg-gold-bright/20 text-gold">{v}</span>
-              </div>
-            ))}
+          <section className="card p-6">
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gold-bright/20 text-gold"><Scissors size={19} /></span>
+              <h2 className="text-xl font-bold">Commandes</h2>
+            </div>
+            {commandes && commandes.length > 0 ? (
+              <ul className="mt-4 space-y-2">
+                {commandes.map((o: any) => (
+                  <li key={o.id}>
+                    <Link href={`/commandes/${o.id}`} className="flex items-center gap-3 rounded-xl border border-line p-3 hover:bg-surface2">
+                      <span className="font-display font-bold">{o.reference}</span>
+                      <span className={`badge ${STATUT[o.statut]?.classes}`}>{STATUT[o.statut]?.court}</span>
+                      <span className="ml-auto text-sm text-muted">{dateCourte(o.date_livraison_prevue)}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="mt-4 text-sm text-muted">Aucune commande pour {c.prenom} pour l’instant.</p>}
+            {!archive && <Link href={`/commandes/nouvelle?client=${c.id}`} className="btn btn-primary mt-4 py-2"><Plus size={16} />Nouvelle commande</Link>}
+            <p className="mt-4 flex items-center gap-2 border-t border-line pt-4 text-sm text-muted"><Wallet size={16} />Paiements : bientôt disponibles.</p>
           </section>
         </div>
       </div>

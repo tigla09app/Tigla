@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
-import { Crown, Users } from 'lucide-react';
+import { Crown, LogOut, Users } from 'lucide-react';
 import { PageHeader } from '@/components/ComingSoon';
 import { AtelierSettingsForm, ProfilForm } from '@/components/AtelierForms';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { PhotoUploader } from '@/components/PhotoUploader';
+import { urlAvatar } from '@/lib/medias';
+import { signOut } from '@/app/actions/auth';
 import { InstallCard } from '@/components/Pwa';
 import { getContexte, PLANS, ROLES, TYPES_ATELIER } from '@/lib/session';
 
@@ -21,12 +24,14 @@ export default async function Page() {
         <section className="card p-6">
           <h2 className="text-xl font-bold">Mon profil</h2>
           <p className="mb-5 mt-1 text-sm text-muted">Rôle dans l’atelier : {ROLES[role]}</p>
+          <div className="mb-6 border-b border-line pb-6"><PhotoUploader cible="profil" proprietaireId={user.id} nom={profil?.nom_complet || user.email || ''} url={urlAvatar(profil?.photo_path)} /></div>
           <ProfilForm profil={profil} email={user.email} />
         </section>
 
         <section className="card p-6">
           <h2 className="text-xl font-bold">Mon atelier</h2>
           <p className="mb-5 mt-1 text-sm text-muted">{TYPES_ATELIER[atelier.type] ?? atelier.type}</p>
+          <div className="mb-6 border-b border-line pb-6"><PhotoUploader cible="atelier" proprietaireId={atelier.id} nom={atelier.nom} url={urlAvatar(atelier.logo_path)} modifiable={peutModifier} /></div>
           <AtelierSettingsForm atelier={atelier} peutModifier={peutModifier} />
         </section>
 
@@ -41,6 +46,14 @@ export default async function Page() {
         <section className="card p-6">
           <h2 className="text-xl font-bold">Application</h2>
           <div className="mt-4"><InstallCard /></div>
+        </section>
+
+        <section className="card p-6">
+          <h2 className="text-xl font-bold">Session</h2>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-muted">Connecté avec {user.email}.</p>
+            <form action={signOut}><button className="btn btn-secondary"><LogOut size={17} />Se déconnecter</button></form>
+          </div>
         </section>
 
         <section className="card p-6">

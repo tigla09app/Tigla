@@ -5,51 +5,36 @@ import { createClient } from '@/lib/supabase/server';
 export type Contexte = {
   supabase: ReturnType<typeof createClient>;
   user: { id: string; email?: string };
-  profil: { nom_complet: string | null; telephone: string | null } | null;
+  profil: { nom_complet: string | null; telephone: string | null; photo_path?: string | null } | null;
   erreur: string | null;
   membre: {
     role: 'proprietaire' | 'gestionnaire' | 'collaborateur';
-    atelier: { id: string; nom: string; type: string; plan: string; ville: string | null; telephone: string | null; statut: string };
+    atelier: { id: string; nom: string; type: string; plan: string; ville: string | null; telephone: string | null; statut: string; logo_path?: string | null };
   } | null;
 };
 
-/** Récupère l’utilisateur connecté, son profil et son atelier (une seule fois par requête). */
+const ATELIER = 'id, nom, type, plan, ville, telephone, statut';
+
+/** Récupère l’utilisateur connecté, son profil et son atelier (une seule fois par requête, requêtes en parallèle). */
 export const getContexte = cache(async (): Promise<Contexte> => {
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect('/connexion');
 
-  const { data: membre, error: erreurMembre } = await supabase
-    .from('membres_atelier')
-    .select('role, atelier:ateliers(id, nom, type, plan, ville, telephone, statut)')
-    .eq('user_id', user.id)
-    .eq('actif', true)
-    .limit(1)
-    .maybeSingle();
+  const lireMembre = (cols: string) => supabase.from('membres_atelier')
+    .select(`role, atelier:ateliers(${cols})`).eq('user_id', user.id).eq('actif', true).limit(1).maybeSingle();
+  const lireProfil = (cols: string) => supabase.from('profils').select(cols).eq('id', user.id).maybeSingle();
 
-  const { data: profil } = await supabase
-    .from('profils')
-    .select('nom_complet, telephone')
-    .eq('id', user.id)
-    .maybeSingle();
+  let [m, p] = await Promise.all([lireMembre(ATELIER + ', logo_path'), lireProfil('nom_complet, telephone, photo_path')]);
+  // Migration 006 pas encore exécutée : on relit sans les colonnes de photo
+  if (m.error && /does not exist/i.test(m.error.message)) m = await lireMembre(ATELIER);
+  if (p.error && /does not exist/i.test(p.error.message)) p = await lireProfil('nom_complet, telephone');
 
-  const m = (membre as any) ?? null;
-  // Un atelier dont les détails ne sont pas lisibles est une anomalie de droits, pas un compte « sans atelier ».
-  const erreur = erreurMembre ? erreurMembre.message : m && !m.atelier ? 'Votre atelier existe mais ses informations ne sont pas lisibles (droits d’accès).' : null;
-  return { supabase, user: { id: user.id, email: user.email }, profil, membre: erreur ? null : m, erreur };
+  const membre = (m.data as any) ?? null;
+  const erreur = m.error ? m.error.message : membre && !membre.atelier ? 'Votre atelier existe mais ses informations ne sont pas lisibles (droits d’accès).' : null;
+  return { supabase, user: { id: user.id, email: user.email }, profil: (p.data as any) ?? null, membre: erreur ? null : membre, erreur };
 });
 
-export const ROLES: Record<string, string> = {
-  proprietaire: 'Responsable',
-  gestionnaire: 'Gestionnaire',
-  collaborateur: 'Collaborateur',
-};
-export const TYPES_ATELIER: Record<string, string> = {
-  independant: 'Couturier indépendant',
-  atelier: 'Atelier avec équipe',
-};
-export const PLANS: Record<string, string> = {
-  decouverte: 'Découverte',
-  professionnelle: 'Professionnelle',
-  atelier: 'Atelier',
-};
+export const ROLES: Record<string, string> = { proprietaire: 'Responsable', gestionnaire: 'Gestionnaire', collaborateur: 'Collaborateur' };
+export const TYPES_ATELIER: Record<string, string> = { independant: 'Couturier indépendant', atelier: 'Atelier avec équipe' };
+export const PLANS: Record<string, string> = { decouverte: 'Découverte', professionnelle: 'Professionnelle', atelier: 'Atelier' };

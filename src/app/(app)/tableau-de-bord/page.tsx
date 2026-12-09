@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Calendar, CheckCircle2, Circle, PartyPopper, Scissors, UserPlus, Wallet, X } from 'lucide-react';
 import { getContexte } from '@/lib/session';
+import { aujourdhui, dateCourte, etatDelai } from '@/lib/commandes';
+import { CLOTUREES, EN_PRODUCTION, STATUT } from '@/lib/statuts';
 
 export const metadata: Metadata = { title: 'Tableau de bord' };
 
@@ -18,24 +20,39 @@ export default async function Page({ searchParams }: { searchParams: { bienvenue
   const clients = nbClients ?? 0;
   const { count: nbMesures } = await supabase.from('fiches_mesures').select('id', { count: 'exact', head: true }).eq('atelier_id', membre.atelier.id);
   const mesures = nbMesures ?? 0;
+
+  const atelierId = membre.atelier.id;
+  const compter = (f: (q: any) => any) => f(supabase.from('commandes').select('id', { count: 'exact', head: true }).eq('atelier_id', atelierId)).then((r: any) => r.count ?? 0);
+  const [nNouvelles, nEnCours, nPretes, nRetard, urgencesRes, nCommandes] = await Promise.all([
+    compter((q) => q.eq('statut', 'nouvelle')),
+    compter((q) => q.in('statut', EN_PRODUCTION.filter((s) => s !== 'nouvelle'))),
+    compter((q) => q.eq('statut', 'prete')),
+    compter((q) => q.not('statut', 'in', `(${CLOTUREES.join(',')})`).lt('date_livraison_prevue', aujourdhui())),
+    supabase.from('commandes').select('id, reference, statut, priorite, date_livraison_prevue, client:clients(prenom, nom)')
+      .eq('atelier_id', atelierId).not('statut', 'in', `(${CLOTUREES.join(',')})`)
+      .or(`date_livraison_prevue.lte.${new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10)},priorite.eq.urgente`)
+      .order('date_livraison_prevue', { ascending: true }).limit(6),
+    compter((q) => q),
+  ]);
+  const urgences: any[] = (urgencesRes.data as any[]) ?? [];
   const prenom = (profil?.nom_complet ?? '').split(' ')[0];
   const stats = [
     { l: 'Clients', v: String(clients) },
-    { l: 'Nouvelles commandes', v: '0' },
-    { l: 'En cours', v: '0' },
-    { l: 'Prêtes', v: '0' },
-    { l: 'En retard', v: '0', alerte: true },
+    { l: 'Nouvelles commandes', v: String(nNouvelles) },
+    { l: 'En cours', v: String(nEnCours) },
+    { l: 'Prêtes', v: String(nPretes) },
+    { l: 'En retard', v: String(nRetard), alerte: nRetard > 0 },
     { l: 'Soldes à encaisser', v: '0 FCFA' },
   ];
   const etapes = [
     { t: 'Ouvrir votre atelier', ok: true },
     { t: 'Ajouter votre premier client', ok: clients > 0 },
     { t: 'Enregistrer des mesures', ok: mesures > 0 },
-    { t: 'Créer votre première commande', ok: false, v: 'V4' },
+    { t: 'Créer votre première commande', ok: nCommandes > 0 },
     { t: 'Enregistrer une avance', ok: false, v: 'V5' },
   ];
   const actions = [
-    { l: 'Nouveau client', Icon: UserPlus, href: '/clients/nouveau' }, { l: 'Nouvelle commande', Icon: Scissors },
+    { l: 'Nouveau client', Icon: UserPlus, href: '/clients/nouveau' }, { l: 'Nouvelle commande', Icon: Scissors, href: '/commandes/nouvelle' },
     { l: 'Saisir un paiement', Icon: Wallet }, { l: 'Calendrier', Icon: Calendar },
   ];
 
@@ -75,11 +92,28 @@ export default async function Page({ searchParams }: { searchParams: { bienvenue
       <div className="mt-8 grid gap-6 lg:grid-cols-[1.3fr_1fr]">
         <section className="card p-6">
           <h2 className="text-xl font-bold">Mes urgences</h2>
-          <div className="mt-6 flex flex-col items-center rounded-2xl border border-dashed border-line px-6 py-10 text-center">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-success/15 text-success"><CheckCircle2 size={24} /></span>
-            <p className="mt-4 font-semibold">Rien d’urgent pour le moment</p>
-            <p className="mt-1 max-w-sm text-sm text-muted">Les livraisons imminentes, les retards et les essayages à préparer apparaîtront ici dès vos premières commandes.</p>
-          </div>
+          {urgences.length === 0 ? (
+            <div className="mt-6 flex flex-col items-center rounded-2xl border border-dashed border-line px-6 py-10 text-center">
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-success/15 text-success"><CheckCircle2 size={24} /></span>
+              <p className="mt-4 font-semibold">Rien d’urgent pour le moment</p>
+              <p className="mt-1 max-w-sm text-sm text-muted">Les livraisons imminentes, les retards et les commandes urgentes apparaîtront ici.</p>
+            </div>
+          ) : (
+            <ul className="mt-5 divide-y divide-line">
+              {urgences.map((o) => {
+                const d = etatDelai(o.date_livraison_prevue, o.statut);
+                return (
+                  <li key={o.id}>
+                    <Link href={`/commandes/${o.id}`} className="flex items-center gap-3 py-3.5 hover:opacity-80">
+                      <span className={`h-9 w-1 shrink-0 rounded-full ${o.priorite === 'urgente' ? 'bg-danger' : 'bg-line'}`} />
+                      <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{o.reference} · {o.client?.prenom} {o.client?.nom}</span><span className="text-sm text-muted">{STATUT[o.statut]?.court} · livraison {dateCourte(o.date_livraison_prevue)}</span></span>
+                      {d && <span className={`badge shrink-0 ${d.classes}`}>{d.label}</span>}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </section>
 
         <section className="card p-6">
