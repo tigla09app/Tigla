@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ArrowRight, Check, Clock, ExternalLink, Pencil, Ruler, Trash2, Wallet } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Clock, ExternalLink, Pencil, Receipt, Ruler, Trash2, Wallet } from 'lucide-react';
 import { getContexte } from '@/lib/session';
 import { estUuid } from '@/lib/clients';
 import { changerStatutCommande, changerStatutVetement, supprimerElement } from '@/app/actions/commandes';
-import { dateLongue, etatDelai, fmtFcfa, LIBELLES_JOURNAL, ORIGINES, PRIORITES, TYPES_VETEMENT } from '@/lib/commandes';
+import { annulerPaiement } from '@/app/actions/paiements';
+import { PaiementForm } from '@/components/PaiementForm';
+import { aujourdhui, dateLongue, etatDelai, fmtFcfa, LIBELLES_JOURNAL, MODES_PAIEMENT, NATURES_PAIEMENT, ORIGINES, PRIORITES, TYPES_VETEMENT } from '@/lib/commandes';
 import { PARCOURS, STATUT, SUIVANT } from '@/lib/statuts';
 import { StatutSelect } from '@/components/StatutSelect';
 import { ElementUploader } from '@/components/ElementUploader';
@@ -23,11 +25,17 @@ export default async function Page({ params, searchParams }: { params: { id: str
   if (!c) notFound();
   const cmd: any = c;
 
-  const [{ data: journal }, { data: fiche }, { data: payeur }] = await Promise.all([
+  const [{ data: journal }, { data: fiche }, { data: payeur }, { data: paiementsData }] = await Promise.all([
     supabase.from('commande_journal').select('id, type, ancien, nouveau, cree_le, auteur:profils(nom_complet)').eq('commande_id', cmd.id).order('cree_le', { ascending: false }).limit(30),
     supabase.from('fiches_mesures').select('id, prise_le').eq('client_id', cmd.client.id).order('prise_le', { ascending: false }).limit(1).maybeSingle(),
     cmd.client.client_principal_id ? supabase.from('clients').select('id, prenom, nom').eq('id', cmd.client.client_principal_id).maybeSingle() : Promise.resolve({ data: null }),
+    supabase.from('paiements').select('id, numero_recu, montant, mode, nature, paye_le, reference_transaction, note, annule_le, annule_motif, cree_le').eq('commande_id', cmd.id).order('paye_le', { ascending: false }).order('cree_le', { ascending: false }),
   ]);
+  const paiements: any[] = paiementsData ?? [];
+  const totalPaye = paiements.filter((p) => !p.annule_le).reduce((t, p) => t + Number(p.montant), 0);
+  const solde = Number(cmd.prix_total) - totalPaye;
+  const peutAnnuler = membre.role === 'proprietaire' || membre.role === 'gestionnaire';
+  const pourcent = cmd.prix_total > 0 ? Math.min(100, Math.round((totalPaye / Number(cmd.prix_total)) * 100)) : 0;
 
   const elements: any[] = (cmd.commande_elements ?? []).sort((a: any, b: any) => a.cree_le.localeCompare(b.cree_le));
   const chemins = elements.map((e) => e.chemin).filter(Boolean) as string[];
@@ -79,6 +87,7 @@ export default async function Page({ params, searchParams }: { params: { id: str
               <h1 className="text-3xl font-bold">{cmd.reference}</h1>
               <span className={`badge ${STATUT[cmd.statut]?.classes}`}>{STATUT[cmd.statut]?.label}</span>
               {delai && <span className={`badge ${delai.classes}`}>{delai.label}</span>}
+              {cmd.statut !== 'annulee' && cmd.prix_total > 0 && (solde === 0 ? <span className="badge bg-success/15 text-success">Soldée</span> : <span className="badge bg-warn/15 text-warn">Reste {fmtFcfa(solde)}</span>)}
               {cmd.priorite !== 'normale' && <span className={`badge ${cmd.priorite === 'urgente' ? 'bg-danger/15 text-danger' : 'bg-warn/15 text-warn'}`}>Priorité {PRIORITES[cmd.priorite].toLowerCase()}</span>}
             </div>
             <p className="mt-2 text-lg">Pour <Link href={`/clients/${cmd.client.id}`} className="font-semibold text-gold hover:underline">{cmd.client.prenom} {cmd.client.nom}</Link></p>
@@ -132,6 +141,45 @@ export default async function Page({ params, searchParams }: { params: { id: str
             {!cloturee && <div className="mt-6"><ElementUploader commandeId={cmd.id} atelierId={membre.atelier.id} /></div>}
           </section>
 
+          <section id="paiement" className="card scroll-mt-24 p-6">
+            <h2 className="flex items-center gap-2 text-xl font-bold"><Wallet size={20} className="text-gold" />Paiements</h2>
+            {paiements.length > 0 ? (
+              <ul className="mt-4 divide-y divide-line">
+                {paiements.map((p) => (
+                  <li key={p.id} className="py-3.5 first:pt-0 last:pb-0">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <span className={`font-display text-lg font-bold ${p.annule_le ? 'text-muted line-through' : ''}`}>{fmtFcfa(p.montant)}</span>
+                      <span className="badge bg-surface2 text-muted">{NATURES_PAIEMENT[p.nature]}</span>
+                      <span className="text-sm text-muted">{MODES_PAIEMENT[p.mode]} · {dateLongue(p.paye_le)}</span>
+                      {p.annule_le && <span className="badge bg-danger/15 text-danger">Annulé</span>}
+                      <Link href={`/commandes/${cmd.id}/recu/${p.id}`} className="ml-auto inline-flex items-center gap-1.5 text-sm font-semibold text-gold hover:underline"><Receipt size={15} />{p.numero_recu}</Link>
+                    </div>
+                    {(p.reference_transaction || p.note) && <p className="mt-1 text-sm text-muted">{[p.reference_transaction && `Transaction ${p.reference_transaction}`, p.note].filter(Boolean).join(' · ')}</p>}
+                    {p.annule_le && <p className="mt-1 text-sm text-danger">Motif d’annulation : {p.annule_motif}</p>}
+                    {!p.annule_le && peutAnnuler && (
+                      <details className="mt-2">
+                        <summary className="cursor-pointer list-none text-xs font-medium text-muted hover:text-danger [&::-webkit-details-marker]:hidden">Annuler ce paiement…</summary>
+                        <form action={annulerPaiement} className="mt-2 flex flex-col gap-2 sm:flex-row">
+                          <input type="hidden" name="id" value={p.id} />
+                          <input name="motif" required minLength={3} maxLength={200} className="input py-2" placeholder="Motif de l’annulation (obligatoire)" />
+                          <button className="btn btn-secondary py-2 text-danger">Confirmer l’annulation</button>
+                        </form>
+                      </details>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="mt-4 rounded-xl border border-dashed border-line p-5 text-sm text-muted">Aucun paiement reçu. Enregistrez l’avance du client dès la prise de commande.</p>}
+
+            {cmd.statut === 'annulee' ? null : cmd.prix_total <= 0 ? (
+              <p className="mt-5 rounded-xl bg-warn/10 p-3.5 text-sm text-warn">Renseignez d’abord le prix de la commande (bouton Modifier) pour pouvoir enregistrer des paiements.</p>
+            ) : solde === 0 ? (
+              <p className="mt-5 flex items-center gap-2 rounded-xl bg-success/10 p-3.5 text-sm font-medium text-success"><Check size={18} />Cette commande est entièrement réglée.</p>
+            ) : (
+              <div className="mt-6 border-t border-line pt-6"><h3 className="mb-4 font-display text-lg font-bold">Enregistrer un paiement</h3><PaiementForm commandeId={cmd.id} solde={solde} aujourdhui={aujourdhui()} /></div>
+            )}
+          </section>
+
           {cmd.observations && <section className="card p-6"><h2 className="text-xl font-bold">Observations</h2><p className="mt-3 whitespace-pre-line text-muted">{cmd.observations}</p></section>}
         </div>
 
@@ -144,7 +192,12 @@ export default async function Page({ params, searchParams }: { params: { id: str
               <div className="flex justify-between gap-3"><dt className="text-muted">Livraison prévue</dt><dd className="font-semibold">{dateLongue(cmd.date_livraison_prevue)}</dd></div>
               <div className="flex justify-between gap-3 border-t border-line pt-3"><dt className="text-muted">Prix total</dt><dd className="font-display text-lg font-bold">{fmtFcfa(cmd.prix_total)}</dd></div>
             </dl>
-            <p className="mt-4 flex items-center gap-2 rounded-xl bg-surface2 p-3 text-sm text-muted"><Wallet size={16} className="shrink-0" />Avances et solde : bientôt disponibles.</p>
+            {cmd.prix_total > 0 && (
+              <div className="mt-4">
+                <div className="h-2 overflow-hidden rounded-full bg-surface2"><div className="h-full rounded-full bg-gradient-to-r from-gold-bright to-success" style={{ width: `${pourcent}%` }} /></div>
+                <div className="mt-2 flex justify-between text-sm"><span className="text-muted">Payé : <strong className="text-ink">{fmtFcfa(totalPaye)}</strong></span><span className={solde === 0 ? 'font-semibold text-success' : 'font-semibold text-warn'}>{solde === 0 ? 'Soldée' : `Reste ${fmtFcfa(solde)}`}</span></div>
+              </div>
+            )}
           </section>
 
           <section className="card p-6">

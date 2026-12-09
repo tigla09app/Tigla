@@ -5,6 +5,9 @@ export const TYPES_VETEMENT: Record<string, string> = {
 export const PRIORITES: Record<string, string> = { normale: 'Normale', haute: 'Haute', urgente: 'Urgente' };
 export const ORIGINES: Record<string, string> = { client: 'Apporté par le client', atelier: 'Fourni par l’atelier' };
 
+export const MODES_PAIEMENT: Record<string, string> = { especes: 'Espèces', mobile_money: 'Mobile Money', virement: 'Virement', autre: 'Autre' };
+export const NATURES_PAIEMENT: Record<string, string> = { avance: 'Avance', versement: 'Versement', solde: 'Solde' };
+
 export const aujourdhui = () => new Date().toISOString().slice(0, 10);
 export const fmtFcfa = (n: number | null | undefined) => `${(n ?? 0).toLocaleString('fr-FR')} FCFA`;
 export const dateLongue = (d?: string | null) => (d ? new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '—');
@@ -29,6 +32,8 @@ export const LIBELLES_JOURNAL = (type: string, ancien: string | null, nouveau: s
     case 'livraison': return `Livraison prévue : ${dateLongue(ancien)} → ${dateLongue(nouveau)}`;
     case 'prix': return `Prix : ${fmtFcfa(Number(ancien))} → ${fmtFcfa(Number(nouveau))}`;
     case 'priorite': return `Priorité : ${PRIORITES[ancien ?? ''] ?? ancien} → ${PRIORITES[nouveau ?? ''] ?? nouveau}`;
+    case 'paiement': return `Paiement reçu : ${fmtFcfa(Number(nouveau))} (${MODES_PAIEMENT[ancien ?? ''] ?? ancien})`;
+    case 'paiement_annule': return `Paiement annulé : ${fmtFcfa(Number(nouveau))} (reçu ${ancien})`;
     default: return type;
   }
 };

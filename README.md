@@ -1,6 +1,6 @@
 # TIGLA · Plateforme de gestion des ateliers de couture
 
-Version **V4** : V0 (identité), V1 (fondations), V2 (clients, familles, anti-doublons) V3 (mensurations, installation PWA) et V4 (commandes, photos tissus/modèles, photo de profil et logo).
+Version **V5** : V0 (identité), V1 (fondations), V2 (clients, familles, anti-doublons) V3 (mensurations, installation PWA) V4 (commandes, photos, photo de profil et logo) et V5 (paiements, soldes, reçus).
 
 ## Contenu
 - `src/` : application Next.js 14 (App Router) + Tailwind
@@ -14,4 +14,4 @@ Version **V4** : V0 (identité), V1 (fondations), V2 (clients, familles, anti-do
 Voir `.env.example`. Ne jamais déposer de clés dans GitHub.
 
 ## Migrations SQL (dans l'ordre)
-001 tables · 002 sécurité et fonctions · 003 clients · 004 mesures · 005 correctif droits d'accès · 006 photos de profil et logo · 007 commandes (réexécutables)
+001 tables · 002 sécurité et fonctions · 003 clients · 004 mesures · 005 correctif droits d'accès · 006 photos de profil et logo · 007 commandes · 008 paiements (réexécutables)

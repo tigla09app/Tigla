@@ -7,7 +7,7 @@ import { archiverClient, restaurerClient } from '@/app/actions/clients';
 import { CATEGORIES, estUuid, initiales, RELATIONS } from '@/lib/clients';
 import { CHAMPS, fmt, MODELES, ORDRE } from '@/lib/mesures';
 import { STATUT } from '@/lib/statuts';
-import { dateCourte } from '@/lib/commandes';
+import { dateCourte, fmtFcfa } from '@/lib/commandes';
 
 export const metadata: Metadata = { title: 'Fiche client' };
 
@@ -30,6 +30,8 @@ export default async function Page({ params }: { params: { id: string } }) {
     .order('prise_le', { ascending: false }).order('cree_le', { ascending: false }).limit(1).maybeSingle();
   const apercu = derniere ? ORDRE.filter((k) => (derniere.mesures as any)[k] !== undefined).slice(0, 4) : [];
   const { data: commandes } = await supabase.from('commandes').select('id, reference, statut, date_livraison_prevue').eq('client_id', c.id).order('cree_le', { ascending: false }).limit(5);
+  const { data: soldesClient } = await supabase.from('v_commandes_finance').select('solde').eq('client_id', c.id).gt('solde', 0).neq('statut', 'annulee');
+  const soldeClient = (soldesClient ?? []).reduce((t: number, r: any) => t + Number(r.solde), 0);
   const archive = !!c.archive_le;
   const famille = (proches ?? []).filter((p) => p.id !== c.id);
 
@@ -147,7 +149,7 @@ export default async function Page({ params }: { params: { id: string } }) {
               </ul>
             ) : <p className="mt-4 text-sm text-muted">Aucune commande pour {c.prenom} pour l’instant.</p>}
             {!archive && <Link href={`/commandes/nouvelle?client=${c.id}`} className="btn btn-primary mt-4 py-2"><Plus size={16} />Nouvelle commande</Link>}
-            <p className="mt-4 flex items-center gap-2 border-t border-line pt-4 text-sm text-muted"><Wallet size={16} />Paiements : bientôt disponibles.</p>
+            <p className={`mt-4 flex items-center gap-2 border-t border-line pt-4 text-sm ${soldeClient > 0 ? 'font-semibold text-warn' : 'text-muted'}`}><Wallet size={16} />{soldeClient > 0 ? `Solde à encaisser : ${fmtFcfa(soldeClient)}` : 'Aucun solde à encaisser'}</p>
           </section>
         </div>
       </div>

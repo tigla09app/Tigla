@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Calendar, CheckCircle2, Circle, PartyPopper, Scissors, UserPlus, Wallet, X } from 'lucide-react';
 import { getContexte } from '@/lib/session';
-import { aujourdhui, dateCourte, etatDelai } from '@/lib/commandes';
+import { aujourdhui, dateCourte, etatDelai, fmtFcfa } from '@/lib/commandes';
 import { CLOTUREES, EN_PRODUCTION, STATUT } from '@/lib/statuts';
 
 export const metadata: Metadata = { title: 'Tableau de bord' };
@@ -35,6 +35,9 @@ export default async function Page({ searchParams }: { searchParams: { bienvenue
     compter((q) => q),
   ]);
   const urgences: any[] = (urgencesRes.data as any[]) ?? [];
+  const { data: soldesDus } = await supabase.from('v_commandes_finance').select('solde').gt('solde', 0).neq('statut', 'annulee').limit(2000);
+  const totalDu = (soldesDus ?? []).reduce((t: number, r: any) => t + Number(r.solde), 0);
+  const { count: nPaiements } = await supabase.from('paiements').select('id', { count: 'exact', head: true }).eq('atelier_id', atelierId);
   const prenom = (profil?.nom_complet ?? '').split(' ')[0];
   const stats = [
     { l: 'Clients', v: String(clients) },
@@ -42,18 +45,18 @@ export default async function Page({ searchParams }: { searchParams: { bienvenue
     { l: 'En cours', v: String(nEnCours) },
     { l: 'Prêtes', v: String(nPretes) },
     { l: 'En retard', v: String(nRetard), alerte: nRetard > 0 },
-    { l: 'Soldes à encaisser', v: '0 FCFA' },
+    { l: 'Soldes à encaisser', v: fmtFcfa(totalDu) },
   ];
   const etapes = [
     { t: 'Ouvrir votre atelier', ok: true },
     { t: 'Ajouter votre premier client', ok: clients > 0 },
     { t: 'Enregistrer des mesures', ok: mesures > 0 },
     { t: 'Créer votre première commande', ok: nCommandes > 0 },
-    { t: 'Enregistrer une avance', ok: false, v: 'V5' },
+    { t: 'Enregistrer une avance', ok: (nPaiements ?? 0) > 0 },
   ];
   const actions = [
     { l: 'Nouveau client', Icon: UserPlus, href: '/clients/nouveau' }, { l: 'Nouvelle commande', Icon: Scissors, href: '/commandes/nouvelle' },
-    { l: 'Saisir un paiement', Icon: Wallet }, { l: 'Calendrier', Icon: Calendar },
+    { l: 'Saisir un paiement', Icon: Wallet, href: '/paiements' }, { l: 'Calendrier', Icon: Calendar },
   ];
 
   return (
@@ -85,7 +88,7 @@ export default async function Page({ searchParams }: { searchParams: { bienvenue
 
       <div className="mt-6 flex flex-wrap gap-3">
         {actions.map(({ l, Icon, href }: any) => href
-          ? <Link key={l} href={href} className="btn btn-primary"><Icon size={17} />{l}</Link>
+          ? <Link key={l} href={href} className={`btn ${l === 'Nouveau client' ? 'btn-primary' : 'btn-secondary'}`}><Icon size={17} />{l}</Link>
           : <button key={l} disabled title="Disponible dans une prochaine étape" className="btn btn-secondary"><Icon size={17} />{l}</button>)}
       </div>
 

@@ -83,6 +83,15 @@ a, button, summary, label, select { touch-action: manipulation; }
 }
 .is-standalone html, html.is-standalone body { overscroll-behavior-y: none; }
 
+@media print {
+  .no-print { display: none !important; }
+  .shell-contenu { padding-left: 0 !important; }
+  .shell-contenu main { padding: 0 !important; max-width: none !important; }
+  body { background: #fff !important; color: #000 !important; }
+  .recu { box-shadow: none !important; border: 1px solid #ccc !important; }
+  @page { margin: 14mm; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }

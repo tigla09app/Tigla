@@ -41,7 +41,7 @@ export function AppShell({ atelier, roleLabel, planLabel, user, children }: Prop
       )}
 
       {/* Barre latérale : réduite sur tablette, complète sur ordinateur. Espace de l'atelier : pas de logo TIGLA. */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-20 flex-col bg-night text-white md:flex lg:w-72">
+      <aside className="no-print fixed inset-y-0 left-0 z-40 hidden w-20 flex-col bg-night text-white md:flex lg:w-72">
         <Link href="/tableau-de-bord" onClick={aller('/tableau-de-bord')} className="mx-3 mb-3 mt-4 flex items-center justify-center gap-3.5 rounded-2xl p-2 hover:bg-white/5 lg:justify-start lg:p-3" aria-label="Accueil de l’atelier">
           <Avatar url={atelier.logoUrl} nom={atelier.nom} size={48} forme="carre" />
           <span className="hidden min-w-0 lg:block">
@@ -79,8 +79,8 @@ export function AppShell({ atelier, roleLabel, planLabel, user, children }: Prop
         </div>
       </aside>
 
-      <div className="md:pl-20 lg:pl-72">
-        <header className="pt-safe sticky top-0 z-30 border-b border-line bg-canvas/95 md:backdrop-blur-md">
+      <div className="shell-contenu md:pl-20 lg:pl-72">
+        <header className="no-print pt-safe sticky top-0 z-30 border-b border-line bg-canvas/95 md:backdrop-blur-md">
           <div className="flex h-16 items-center gap-3 px-4 md:px-8 lg:px-10">
             <Link href="/tableau-de-bord" onClick={aller('/tableau-de-bord')} className="flex min-w-0 items-center gap-2.5 md:hidden" aria-label="Accueil">
               <Avatar url={atelier.logoUrl} nom={atelier.nom} size={36} forme="carre" />
@@ -100,7 +100,7 @@ export function AppShell({ atelier, roleLabel, planLabel, user, children }: Prop
       </div>
 
       {/* Navigation basse sur smartphone */}
-      <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface md:hidden" aria-label="Navigation principale">
+      <nav className="no-print pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface md:hidden" aria-label="Navigation principale">
         <ul className="grid grid-cols-5">
           {NAV.map(({ href, label, icon: Icon }) => (
             <li key={href}>
