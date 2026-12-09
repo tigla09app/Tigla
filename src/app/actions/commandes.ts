@@ -5,6 +5,7 @@ import { getContexte } from '@/lib/session';
 import { estUuid } from '@/lib/clients';
 import { PRIORITES, TYPES_VETEMENT } from '@/lib/commandes';
 import { STATUT } from '@/lib/statuts';
+import { COMPLEXITES } from '@/lib/charge';
 
 type FormState = { error?: string; success?: string } | null;
 const dateValide = (d: unknown) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && !isNaN(Date.parse(d));
@@ -22,11 +23,14 @@ export async function enregistrerCommande(_: FormState, fd: FormData): Promise<F
   const clientId = String(p.client_id ?? '');
   if (!estUuid(clientId)) return { error: 'Choisissez le client pour qui la commande est faite.' };
 
-  const vetements: { id?: string; type: string; libelle: string | null }[] = [];
+  const vetements: { id?: string; type: string; libelle: string | null; complexite: string; temps_estime_heures: number | null }[] = [];
   for (const v of (Array.isArray(p.vetements) ? p.vetements : []).slice(0, 20)) {
     const type = String(v?.type ?? 'autre');
     if (!(type in TYPES_VETEMENT)) return { error: 'Type de vêtement invalide.' };
-    vetements.push({ id: v?.id && estUuid(String(v.id)) ? String(v.id) : undefined, type, libelle: String(v?.libelle ?? '').trim().slice(0, 80) || null });
+    const complexite = String(v?.complexite ?? 'moyenne') in COMPLEXITES ? String(v.complexite) : 'moyenne';
+    const h = Number(String(v?.heures ?? '').replace(',', '.'));
+    if (String(v?.heures ?? '').trim() !== '' && (!isFinite(h) || h <= 0 || h > 200)) return { error: 'Le temps estimé d’un vêtement n’est pas valide (entre 0,5 et 200 heures).' };
+    vetements.push({ id: v?.id && estUuid(String(v.id)) ? String(v.id) : undefined, type, libelle: String(v?.libelle ?? '').trim().slice(0, 80) || null, complexite, temps_estime_heures: String(v?.heures ?? '').trim() === '' ? null : Math.round(h * 10) / 10 });
   }
   if (vetements.length === 0) return { error: 'Ajoutez au moins un vêtement à la commande.' };
 
@@ -48,7 +52,7 @@ export async function enregistrerCommande(_: FormState, fd: FormData): Promise<F
   if (!id) {
     const { data: cmd, error } = await supabase.from('commandes').insert({ ...champs, atelier_id: atelierId, client_id: clientId }).select('id').single();
     if (error || !cmd) return { error: 'Création impossible : ' + (error?.message ?? 'erreur inconnue') };
-    const { error: e2 } = await supabase.from('vetements').insert(vetements.map((v) => ({ type: v.type, libelle: v.libelle, atelier_id: atelierId, commande_id: cmd.id })));
+    const { error: e2 } = await supabase.from('vetements').insert(vetements.map((v) => ({ type: v.type, libelle: v.libelle, complexite: v.complexite, temps_estime_heures: v.temps_estime_heures, atelier_id: atelierId, commande_id: cmd.id })));
     if (e2) return { error: 'Les vêtements n’ont pas pu être enregistrés : ' + e2.message };
     revalidatePath('/commandes'); revalidatePath('/tableau-de-bord');
     redirect(`/commandes/${cmd.id}?nouvelle=1`);
@@ -63,9 +67,9 @@ export async function enregistrerCommande(_: FormState, fd: FormData): Promise<F
   const garder = new Set(vetements.filter((v) => v.id).map((v) => v.id));
   const aSupprimer = (existants ?? []).map((v) => v.id).filter((x) => !garder.has(x));
   if (aSupprimer.length) await supabase.from('vetements').delete().in('id', aSupprimer);
-  for (const v of vetements.filter((x) => x.id)) await supabase.from('vetements').update({ type: v.type, libelle: v.libelle }).eq('id', v.id!);
+  for (const v of vetements.filter((x) => x.id)) await supabase.from('vetements').update({ type: v.type, libelle: v.libelle, complexite: v.complexite, temps_estime_heures: v.temps_estime_heures }).eq('id', v.id!);
   const nouveaux = vetements.filter((v) => !v.id);
-  if (nouveaux.length) await supabase.from('vetements').insert(nouveaux.map((v) => ({ type: v.type, libelle: v.libelle, atelier_id: atelierId, commande_id: id, statut: actuelle.statut })));
+  if (nouveaux.length) await supabase.from('vetements').insert(nouveaux.map((v) => ({ type: v.type, libelle: v.libelle, complexite: v.complexite, temps_estime_heures: v.temps_estime_heures, atelier_id: atelierId, commande_id: id, statut: actuelle.statut })));
 
   revalidatePath('/commandes'); revalidatePath(`/commandes/${id}`); revalidatePath('/tableau-de-bord');
   redirect(`/commandes/${id}`);

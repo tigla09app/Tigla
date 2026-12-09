@@ -91,9 +91,11 @@ export async function modifierAtelier(_: FormState, fd: FormData): Promise<FormS
   const supabase = createClient();
   const nom = txt(fd, 'nom');
   if (nom.length < 2) return { error: 'Le nom de l’atelier doit contenir au moins 2 caractères.' };
+  const capacite = Math.round(Number(txt(fd, 'capacite_jour')));
+  if (txt(fd, 'capacite_jour') && (!isFinite(capacite) || capacite < 1 || capacite > 100)) return { error: 'La capacité par jour doit être comprise entre 1 et 100 points.' };
   const { data, error } = await supabase
     .from('ateliers')
-    .update({ nom, ville: txt(fd, 'ville') || null, telephone: txt(fd, 'telephone') || null })
+    .update({ nom, ville: txt(fd, 'ville') || null, telephone: txt(fd, 'telephone') || null, ...(capacite ? { capacite_jour: capacite } : {}) })
     .eq('id', txt(fd, 'id'))
     .select('id');
   if (error) return { error: 'Modification impossible : ' + error.message };

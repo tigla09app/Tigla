@@ -9,7 +9,7 @@ export type Contexte = {
   erreur: string | null;
   membre: {
     role: 'proprietaire' | 'gestionnaire' | 'collaborateur';
-    atelier: { id: string; nom: string; type: string; plan: string; ville: string | null; telephone: string | null; statut: string; logo_path?: string | null };
+    atelier: { id: string; nom: string; type: string; plan: string; ville: string | null; telephone: string | null; statut: string; logo_path?: string | null; capacite_jour?: number };
   } | null;
 };
 
@@ -25,7 +25,7 @@ export const getContexte = cache(async (): Promise<Contexte> => {
     .select(`role, atelier:ateliers(${cols})`).eq('user_id', user.id).eq('actif', true).limit(1).maybeSingle();
   const lireProfil = (cols: string) => supabase.from('profils').select(cols).eq('id', user.id).maybeSingle();
 
-  let [m, p] = await Promise.all([lireMembre(ATELIER + ', logo_path'), lireProfil('nom_complet, telephone, photo_path')]);
+  let [m, p] = await Promise.all([lireMembre(ATELIER + ', logo_path, capacite_jour'), lireProfil('nom_complet, telephone, photo_path')]);
   // Migration 006 pas encore exécutée : on relit sans les colonnes de photo
   if (m.error && /does not exist/i.test(m.error.message)) m = await lireMembre(ATELIER);
   if (p.error && /does not exist/i.test(p.error.message)) p = await lireProfil('nom_complet, telephone');

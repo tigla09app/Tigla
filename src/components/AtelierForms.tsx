@@ -39,7 +39,7 @@ export function OnboardingForm() {
   );
 }
 
-export function AtelierSettingsForm({ atelier, peutModifier }: { atelier: { id: string; nom: string; ville: string | null; telephone: string | null }; peutModifier: boolean }) {
+export function AtelierSettingsForm({ atelier, peutModifier }: { atelier: { id: string; nom: string; ville: string | null; telephone: string | null; capacite_jour?: number }; peutModifier: boolean }) {
   const [state, action] = useFormState(modifierAtelier, null);
   return (
     <form action={action} className="space-y-5">
@@ -50,6 +50,8 @@ export function AtelierSettingsForm({ atelier, peutModifier }: { atelier: { id: 
         <Field label="Ville ou quartier" name="ville" defaultValue={atelier.ville ?? ''} disabled={!peutModifier} />
         <Field label="Téléphone" name="telephone" type="tel" defaultValue={atelier.telephone ?? ''} disabled={!peutModifier} />
       </div>
+      <Field label="Capacité de travail par jour (en points)" name="capacite_jour" type="number" defaultValue={String(atelier.capacite_jour ?? 8)} disabled={!peutModifier}
+        hint="Sert aux alertes de surcharge du calendrier. 1 point ≈ 2 heures : un vêtement simple vaut 1, moyen 2, complexe 3." />
       {peutModifier ? <SubmitButton className="btn btn-night">Enregistrer l’atelier</SubmitButton>
         : <p className="text-sm text-muted">Seuls le responsable et les gestionnaires peuvent modifier ces informations.</p>}
     </form>

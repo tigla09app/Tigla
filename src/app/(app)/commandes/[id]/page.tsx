@@ -9,6 +9,7 @@ import { annulerPaiement } from '@/app/actions/paiements';
 import { PaiementForm } from '@/components/PaiementForm';
 import { aujourdhui, dateLongue, etatDelai, fmtFcfa, LIBELLES_JOURNAL, MODES_PAIEMENT, NATURES_PAIEMENT, ORIGINES, PRIORITES, TYPES_VETEMENT } from '@/lib/commandes';
 import { PARCOURS, STATUT, SUIVANT } from '@/lib/statuts';
+import { COMPLEXITES } from '@/lib/charge';
 import { StatutSelect } from '@/components/StatutSelect';
 import { ElementUploader } from '@/components/ElementUploader';
 
@@ -20,7 +21,7 @@ export default async function Page({ params, searchParams }: { params: { id: str
   if (!membre) return null;
 
   const { data: c } = await supabase.from('commandes')
-    .select('*, client:clients(id, prenom, nom, telephone, client_principal_id), vetements(id, type, libelle, statut, cree_le), commande_elements(id, type, chemin, couleur, description, quantite, origine, cree_le)')
+    .select('*, client:clients(id, prenom, nom, telephone, client_principal_id), vetements(id, type, libelle, statut, cree_le, complexite, temps_estime_heures), commande_elements(id, type, chemin, couleur, description, quantite, origine, cree_le)')
     .eq('id', params.id).maybeSingle();
   if (!c) notFound();
   const cmd: any = c;
@@ -125,7 +126,7 @@ export default async function Page({ params, searchParams }: { params: { id: str
             <ul className="mt-4 divide-y divide-line">
               {vetements.map((v) => (
                 <li key={v.id} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:gap-4">
-                  <div className="min-w-0 flex-1"><p className="font-semibold">{v.libelle || TYPES_VETEMENT[v.type]}</p>{v.libelle && <p className="text-sm text-muted">{TYPES_VETEMENT[v.type]}</p>}</div>
+                  <div className="min-w-0 flex-1"><p className="font-semibold">{v.libelle || TYPES_VETEMENT[v.type]}</p><p className="text-sm text-muted">{v.libelle ? `${TYPES_VETEMENT[v.type]} · ` : ''}Complexité {COMPLEXITES[v.complexite]?.toLowerCase()}{v.temps_estime_heures ? ` · ${String(v.temps_estime_heures).replace('.', ',')} h` : ''}</p></div>
                   <div className="sm:w-64"><StatutSelect action={changerStatutVetement} id={v.id} commandeId={cmd.id} valeur={v.statut} /></div>
                 </li>
               ))}

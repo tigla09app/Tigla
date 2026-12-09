@@ -1,9 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Calendar, CheckCircle2, Circle, PartyPopper, Scissors, UserPlus, Wallet, X } from 'lucide-react';
+import { AlertTriangle, Calendar, CheckCircle2, Circle, PartyPopper, Scissors, UserPlus, Wallet, X } from 'lucide-react';
 import { getContexte } from '@/lib/session';
 import { aujourdhui, dateCourte, etatDelai, fmtFcfa } from '@/lib/commandes';
 import { CLOTUREES, EN_PRODUCTION, STATUT } from '@/lib/statuts';
+import { commandesPeriode } from '@/lib/calendrier';
+import { calculerCharges, niveauCharge, STYLE_NIVEAU } from '@/lib/charge';
+import { ajouterJours, jourLong, JOURS_COURTS, jourSemaine } from '@/lib/dates';
 
 export const metadata: Metadata = { title: 'Tableau de bord' };
 
@@ -35,6 +38,12 @@ export default async function Page({ searchParams }: { searchParams: { bienvenue
     compter((q) => q),
   ]);
   const urgences: any[] = (urgencesRes.data as any[]) ?? [];
+  const capacite = membre.atelier.capacite_jour ?? 8;
+  const semaineCmd = await commandesPeriode(supabase, atelierId, aujourdhui(), ajouterJours(aujourdhui(), 6));
+  const chSemaine = calculerCharges(semaineCmd);
+  const semaine = Array.from({ length: 7 }, (_, i) => { const d = ajouterJours(aujourdhui(), i); const c = chSemaine[d]; return { d, n: c?.commandes ?? 0, niveau: niveauCharge(c?.points ?? 0, capacite), points: c?.points ?? 0 }; });
+  const livAujourdhui = semaine[0].n; const livSemaine = semaine.reduce((t, j) => t + j.n, 0);
+  const jourSurcharge = semaine.find((j) => j.niveau === 'surcharge');
   const { data: soldesDus } = await supabase.from('v_commandes_finance').select('solde').gt('solde', 0).neq('statut', 'annulee').limit(2000);
   const totalDu = (soldesDus ?? []).reduce((t: number, r: any) => t + Number(r.solde), 0);
   const { count: nPaiements } = await supabase.from('paiements').select('id', { count: 'exact', head: true }).eq('atelier_id', atelierId);
@@ -56,7 +65,7 @@ export default async function Page({ searchParams }: { searchParams: { bienvenue
   ];
   const actions = [
     { l: 'Nouveau client', Icon: UserPlus, href: '/clients/nouveau' }, { l: 'Nouvelle commande', Icon: Scissors, href: '/commandes/nouvelle' },
-    { l: 'Saisir un paiement', Icon: Wallet, href: '/paiements' }, { l: 'Calendrier', Icon: Calendar },
+    { l: 'Saisir un paiement', Icon: Wallet, href: '/paiements' }, { l: 'Calendrier', Icon: Calendar, href: '/calendrier' },
   ];
 
   return (
@@ -75,6 +84,13 @@ export default async function Page({ searchParams }: { searchParams: { bienvenue
           <p className="mt-1.5 max-w-xl text-white/70">« {membre.atelier.nom} » est prêt. Commencez par ajouter votre premier client : ses mesures et ses commandes suivront en quelques gestes.</p>
           <Link href="/clients/nouveau" className="btn btn-primary mt-5"><UserPlus size={17} />Ajouter mon premier client</Link>
         </div>
+      )}
+
+      {jourSurcharge && (
+        <Link href={`/calendrier?jour=${jourSurcharge.d}`} className="mb-6 flex items-center gap-3 rounded-2xl border border-danger/30 bg-danger/10 p-4 text-danger hover:bg-danger/15">
+          <AlertTriangle size={20} className="shrink-0" />
+          <span className="flex-1 text-sm font-semibold">Surcharge prévue {jourSurcharge.d === aujourdhui() ? 'aujourd’hui' : jourLong(jourSurcharge.d)} : {String(jourSurcharge.points).replace('.', ',')} points pour {capacite} de capacité.</span>
+        </Link>
       )}
 
       <section aria-label="Synthèse" className="card grid grid-cols-2 gap-px overflow-hidden bg-line sm:grid-cols-3 lg:grid-cols-6">
@@ -119,6 +135,21 @@ export default async function Page({ searchParams }: { searchParams: { bienvenue
           )}
         </section>
 
+        <div className="space-y-6">
+        <section className="card p-6">
+          <div className="flex items-center justify-between gap-3"><h2 className="text-xl font-bold">Cette semaine</h2><Link href="/calendrier" className="text-sm font-semibold text-gold hover:underline">Calendrier</Link></div>
+          <p className="mt-1 text-sm text-muted">{livAujourdhui} livraison{livAujourdhui > 1 ? 's' : ''} aujourd’hui · {livSemaine} sur 7 jours</p>
+          <div className="mt-4 grid grid-cols-7 gap-1.5">
+            {semaine.map((j) => (
+              <Link key={j.d} href={`/calendrier?jour=${j.d}`} className="flex flex-col items-center gap-1 rounded-xl border border-line py-2 hover:bg-surface2" aria-label={`${jourLong(j.d)} : ${j.n} livraison${j.n > 1 ? 's' : ''}`}>
+                <span className="text-[11px] font-medium text-muted">{JOURS_COURTS[jourSemaine(j.d)]}</span>
+                <span className="text-sm font-semibold">{parseInt(j.d.slice(8), 10)}</span>
+                <span className={`flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-xs font-bold ${j.n ? STYLE_NIVEAU[j.niveau].classes : 'text-muted'}`}>{j.n || '·'}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
         <section className="card p-6">
           <h2 className="text-xl font-bold">Prise en main</h2>
           <p className="mt-1 text-sm text-muted">Les étapes pour faire vivre votre atelier sur TIGLA.</p>
@@ -132,6 +163,7 @@ export default async function Page({ searchParams }: { searchParams: { bienvenue
             ))}
           </ol>
         </section>
+        </div>
       </div>
     </>
   );
