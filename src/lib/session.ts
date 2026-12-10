@@ -7,6 +7,7 @@ export type Contexte = {
   user: { id: string; email?: string };
   profil: { nom_complet: string | null; telephone: string | null; photo_path?: string | null } | null;
   erreur: string | null;
+  nonLues: number;
   membre: {
     role: 'proprietaire' | 'gestionnaire' | 'collaborateur';
     atelier: { id: string; nom: string; type: string; plan: string; ville: string | null; telephone: string | null; statut: string; logo_path?: string | null; capacite_jour?: number };
@@ -25,14 +26,17 @@ export const getContexte = cache(async (): Promise<Contexte> => {
     .select(`role, atelier:ateliers(${cols})`).eq('user_id', user.id).eq('actif', true).limit(1).maybeSingle();
   const lireProfil = (cols: string) => supabase.from('profils').select(cols).eq('id', user.id).maybeSingle();
 
-  let [m, p] = await Promise.all([lireMembre(ATELIER + ', logo_path, capacite_jour'), lireProfil('nom_complet, telephone, photo_path')]);
+  let [m, p, n] = await Promise.all([
+    lireMembre(ATELIER + ', logo_path, capacite_jour'), lireProfil('nom_complet, telephone, photo_path'),
+    supabase.from('notifications').select('id', { count: 'exact', head: true }).eq('user_id', user.id).is('lue_le', null),
+  ]);
   // Migration 006 pas encore exécutée : on relit sans les colonnes de photo
   if (m.error && /does not exist/i.test(m.error.message)) m = await lireMembre(ATELIER);
   if (p.error && /does not exist/i.test(p.error.message)) p = await lireProfil('nom_complet, telephone');
 
   const membre = (m.data as any) ?? null;
   const erreur = m.error ? m.error.message : membre && !membre.atelier ? 'Votre atelier existe mais ses informations ne sont pas lisibles (droits d’accès).' : null;
-  return { supabase, user: { id: user.id, email: user.email }, profil: (p.data as any) ?? null, membre: erreur ? null : membre, erreur };
+  return { supabase, user: { id: user.id, email: user.email }, profil: (p.data as any) ?? null, membre: erreur ? null : membre, erreur, nonLues: n.count ?? 0 };
 });
 
 export const ROLES: Record<string, string> = { proprietaire: 'Responsable', gestionnaire: 'Gestionnaire', collaborateur: 'Collaborateur' };

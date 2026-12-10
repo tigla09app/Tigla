@@ -7,12 +7,14 @@ import { PhotoUploader } from '@/components/PhotoUploader';
 import { urlAvatar } from '@/lib/medias';
 import { signOut } from '@/app/actions/auth';
 import { InstallCard } from '@/components/Pwa';
+import { PreferencesForm, PushCard } from '@/components/NotificationsSettings';
 import { getContexte, PLANS, ROLES, TYPES_ATELIER } from '@/lib/session';
 
 export const metadata: Metadata = { title: 'Paramètres' };
 
 export default async function Page() {
-  const { user, profil, membre } = await getContexte();
+  const { supabase, user, profil, membre } = await getContexte();
+  const { data: prefs } = await supabase.from('preferences_notifications').select('j7, j3, j1, j0, retard, essayage, solde').eq('user_id', user.id).maybeSingle();
   if (!membre) return null;
   const { atelier, role } = membre;
   const peutModifier = role === 'proprietaire' || role === 'gestionnaire';
@@ -46,6 +48,14 @@ export default async function Page() {
         <section className="card p-6">
           <h2 className="text-xl font-bold">Application</h2>
           <div className="mt-4"><InstallCard /></div>
+        </section>
+
+        <section className="card p-6 xl:col-span-2">
+          <h2 className="text-xl font-bold">Notifications et rappels</h2>
+          <div className="mt-4 grid gap-8 lg:grid-cols-2">
+            <div><h3 className="mb-3 font-semibold">Sur cet appareil</h3><PushCard /></div>
+            <div><h3 className="mb-1 font-semibold">Rappels souhaités</h3><PreferencesForm prefs={prefs as any} /></div>
+          </div>
         </section>
 
         <section className="card p-6">

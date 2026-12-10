@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { LogOut, Search, Settings } from 'lucide-react';
+import { Bell, LogOut, Search, Settings } from 'lucide-react';
 import { Avatar } from '@/components/Avatar';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { UserMenu } from '@/components/UserMenu';
@@ -13,11 +13,12 @@ type Props = {
   atelier: { nom: string; logoUrl: string | null };
   roleLabel: string;
   planLabel: string;
+  nonLues: number;
   user: { nom: string; email: string; photoUrl: string | null };
   children: React.ReactNode;
 };
 
-export function AppShell({ atelier, roleLabel, planLabel, user, children }: Props) {
+export function AppShell({ atelier, roleLabel, planLabel, nonLues, user, children }: Props) {
   const path = usePathname();
   // Retour visuel immédiat au toucher : la rubrique visée s'allume avant même l'arrivée de la page
   const [attente, setAttente] = useState<string | null>(null);
@@ -91,6 +92,10 @@ export function AppShell({ atelier, roleLabel, planLabel, user, children }: Prop
               <input name="q" className="input bg-surface2 pl-10" placeholder="Rechercher un client (nom, téléphone)" aria-label="Rechercher un client" autoComplete="off" />
             </form>
             <div className="ml-auto flex items-center gap-2">
+              <Link href="/notifications" onClick={aller('/notifications')} className="btn-icon relative" aria-label={nonLues > 0 ? `${nonLues} alerte${nonLues > 1 ? 's' : ''} non lue${nonLues > 1 ? 's' : ''}` : 'Alertes'}>
+                <Bell size={19} />
+                {nonLues > 0 && <span className="absolute right-1 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold text-white">{nonLues > 9 ? '9+' : nonLues}</span>}
+              </Link>
               <ThemeToggle />
               <UserMenu nom={user.nom} email={user.email} photoUrl={user.photoUrl} />
             </div>

@@ -2,13 +2,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import { Logo } from '@/components/Logo';
+import { GenerateurCles } from '@/components/GenerateurCles';
 import { createClient } from '@/lib/supabase/server';
 
 export const metadata: Metadata = { title: 'Diagnostic', robots: { index: false } };
 
 function conseil(msg: string, code?: string) {
   const m = msg.toLowerCase();
-  if (code === '42501' || m.includes('permission denied')) return 'Droits d’accès manquants : exécutez le script 005_correctif_droits_et_atelier.sql dans le SQL Editor de Supabase.';
+  if (code === '42501' || m.includes('permission denied')) return 'Droits d’accès manquants : exécutez le script 005_correctif_droits_et_atelier.sql (puis, si besoin, la migration de cette table) dans le SQL Editor de Supabase.';
   if (code === '42P01' || code === 'PGRST205' || m.includes('does not exist') || m.includes('could not find the table')) return 'Cette table n’existe pas encore : exécutez la migration SQL correspondante (001 à 004), dans l’ordre.';
   return 'Erreur inattendue : envoyez-moi cette ligne telle quelle.';
 }
@@ -19,7 +20,7 @@ export default async function Page() {
 
   const tables: [string, string][] = [
     ['profils', 'Profils (001)'], ['ateliers', 'Ateliers (001)'], ['membres_atelier', 'Membres d’atelier (001)'],
-    ['clients', 'Clients (003)'], ['fiches_mesures', 'Fiches de mesures (004)'],
+    ['clients', 'Clients (003)'], ['fiches_mesures', 'Fiches de mesures (004)'], ['commandes', 'Commandes (007)'], ['paiements', 'Paiements (008)'], ['notifications', 'Notifications (010)'],
   ];
   const resultats = await Promise.all(tables.map(async ([t, label]) => {
     const { count, error } = await supabase.from(t).select('*', { count: 'exact', head: true });
@@ -53,6 +54,8 @@ export default async function Page() {
           : membre ? <p className="mt-1 text-muted">Trouvé : « {(membre as any).atelier?.nom ?? 'nom illisible'} » · rôle {membre.role}</p>
           : <p className="mt-1 text-muted">Aucun atelier rattaché à ce compte.</p>}
       </div>
+
+      <GenerateurCles />
 
       <div className="mt-8 flex flex-wrap gap-3">
         <Link href="/tableau-de-bord" className="btn btn-primary">Retour à l’application</Link>
