@@ -6,6 +6,7 @@ import { Avatar } from '@/components/Avatar';
 import { createClient } from '@/lib/supabase/client';
 import { preparerImage } from '@/lib/image';
 import { definirPhoto, retirerPhoto } from '@/app/actions/medias';
+import { useDialogues } from '@/components/Dialogues';
 
 type Props = { cible: 'profil' | 'atelier'; proprietaireId: string; nom: string; url: string | null; modifiable?: boolean };
 
@@ -13,6 +14,7 @@ type Props = { cible: 'profil' | 'atelier'; proprietaireId: string; nom: string;
 export function PhotoUploader({ cible, proprietaireId, nom, url, modifiable = true }: Props) {
   const entree = useRef<HTMLInputElement>(null);
   const router = useRouter();
+  const { confirmer, toast } = useDialogues();
   const [occupe, setOccupe] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const logo = cible === 'atelier';
@@ -31,6 +33,7 @@ export function PhotoUploader({ cible, proprietaireId, nom, url, modifiable = tr
       if (error) throw new Error(error.message.includes('row-level security') ? 'Envoi refusé : exécutez la migration 006 sur Supabase.' : error.message);
       const r = await definirPhoto(cible, chemin);
       if (r.error) throw new Error(r.error);
+      toast('succes', logo ? 'Logo enregistré.' : 'Photo enregistrée.');
       router.refresh();
     } catch (err: any) {
       setErreur(err?.message ?? 'Envoi impossible. Réessayez.');
@@ -38,9 +41,10 @@ export function PhotoUploader({ cible, proprietaireId, nom, url, modifiable = tr
   }
 
   async function retirer() {
+    if (!(await confirmer({ titre: logo ? 'Retirer le logo ?' : 'Retirer la photo ?', message: 'Les initiales seront affichées à la place.', confirmer: 'Retirer' }))) return;
     setErreur(null); setOccupe(true);
     const r = await retirerPhoto(cible);
-    if (r.error) setErreur(r.error); else router.refresh();
+    if (r.error) setErreur(r.error); else { toast('succes', logo ? 'Logo retiré.' : 'Photo retirée.'); router.refresh(); }
     setOccupe(false);
   }
 

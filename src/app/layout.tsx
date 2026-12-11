@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Bricolage_Grotesque, Figtree } from 'next/font/google';
 import './globals.css';
 import { InstallPrompt, PwaProvider } from '@/components/Pwa';
+import { Dialogues } from '@/components/Dialogues';
 
 const display = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-display', display: 'swap' });
 const sans = Figtree({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
@@ -30,8 +31,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
       <body>
         <PwaProvider>
-          {children}
-          <InstallPrompt />
+          <Dialogues>
+            {children}
+            <InstallPrompt />
+          </Dialogues>
         </PwaProvider>
       </body>
     </html>

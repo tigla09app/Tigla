@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { Archive, ArchiveRestore, ArrowLeft, MapPin, Pencil, Phone, Plus, Ruler, Scissors, UserPlus, Wallet } from 'lucide-react';
 import { getContexte } from '@/lib/session';
 import { archiverClient, restaurerClient } from '@/app/actions/clients';
+import { ConfirmForm } from '@/components/ConfirmForm';
 import { CATEGORIES, estUuid, initiales, RELATIONS } from '@/lib/clients';
 import { CHAMPS, fmt, MODELES, ORDRE } from '@/lib/mesures';
 import { STATUT } from '@/lib/statuts';
@@ -60,10 +61,17 @@ export default async function Page({ params }: { params: { id: string } }) {
           </div>
           <div className="flex flex-wrap gap-2 sm:flex-col">
             <Link href={`/clients/${c.id}/modifier`} className="btn btn-secondary"><Pencil size={16} />Modifier</Link>
-            <form action={archive ? restaurerClient : archiverClient}>
-              <input type="hidden" name="id" value={c.id} />
-              <button className="btn btn-ghost w-full">{archive ? <><ArchiveRestore size={16} />Restaurer</> : <><Archive size={16} />Archiver</>}</button>
-            </form>
+            {archive ? (
+              <form action={restaurerClient}>
+                <input type="hidden" name="id" value={c.id} />
+                <button className="btn btn-ghost w-full"><ArchiveRestore size={16} />Restaurer</button>
+              </form>
+            ) : (
+              <ConfirmForm action={archiverClient} titre="Archiver ce client ?" message="Sa fiche, ses mesures et ses commandes restent consultables dans « Archivés ». Ses proches sont archivés avec lui." confirmer="Archiver" ton="normal">
+                <input type="hidden" name="id" value={c.id} />
+                <button className="btn btn-ghost w-full"><Archive size={16} />Archiver</button>
+              </ConfirmForm>
+            )}
           </div>
         </div>
         {c.observations && (

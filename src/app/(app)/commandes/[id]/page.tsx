@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ArrowRight, Check, Clock, ExternalLink, Pencil, Receipt, Ruler, Trash2, Wallet } from 'lucide-react';
+import { Archive, ArchiveRestore, ArrowLeft, ArrowRight, Check, Clock, ExternalLink, Pencil, Printer, Receipt, Ruler, Trash2, Wallet } from 'lucide-react';
 import { getContexte } from '@/lib/session';
 import { estUuid } from '@/lib/clients';
-import { changerStatutCommande, changerStatutVetement, supprimerElement } from '@/app/actions/commandes';
+import { archiverCommande, changerStatutCommande, changerStatutVetement, restaurerCommande, supprimerElement } from '@/app/actions/commandes';
 import { annulerPaiement } from '@/app/actions/paiements';
 import { PaiementForm } from '@/components/PaiementForm';
+import { ConfirmForm } from '@/components/ConfirmForm';
 import { aujourdhui, dateLongue, etatDelai, fmtFcfa, LIBELLES_JOURNAL, MODES_PAIEMENT, NATURES_PAIEMENT, ORIGINES, PRIORITES, TYPES_VETEMENT } from '@/lib/commandes';
 import { PARCOURS, STATUT, SUIVANT } from '@/lib/statuts';
 import { COMPLEXITES } from '@/lib/charge';
@@ -66,7 +67,7 @@ export default async function Page({ params, searchParams }: { params: { id: str
         {e.type === 'tissu' && (e.couleur || e.quantite) && <p className="font-semibold">{[e.couleur, e.quantite].filter(Boolean).join(' · ')}</p>}
         {e.origine && <span className="badge bg-indigo-soft text-indigo">{ORIGINES[e.origine]}</span>}
         {e.description && <p className="whitespace-pre-line text-muted">{e.description}</p>}
-        <form action={supprimerElement} className="pt-1"><input type="hidden" name="id" value={e.id} /><button className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-danger"><Trash2 size={13} />Supprimer</button></form>
+        <ConfirmForm action={supprimerElement} titre="Supprimer cet élément ?" message="La photo et les informations de ce tissu ou de ce modèle seront définitivement supprimées." confirmer="Supprimer" className="pt-1"><input type="hidden" name="id" value={e.id} /><button className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-danger"><Trash2 size={13} />Supprimer</button></ConfirmForm>
       </div>
     </li>
   );
@@ -89,12 +90,16 @@ export default async function Page({ params, searchParams }: { params: { id: str
               <span className={`badge ${STATUT[cmd.statut]?.classes}`}>{STATUT[cmd.statut]?.label}</span>
               {delai && <span className={`badge ${delai.classes}`}>{delai.label}</span>}
               {cmd.statut !== 'annulee' && cmd.prix_total > 0 && (solde === 0 ? <span className="badge bg-success/15 text-success">Soldée</span> : <span className="badge bg-warn/15 text-warn">Reste {fmtFcfa(solde)}</span>)}
+              {cmd.archive_le && <span className="badge bg-surface2 text-muted">Archivée</span>}
               {cmd.priorite !== 'normale' && <span className={`badge ${cmd.priorite === 'urgente' ? 'bg-danger/15 text-danger' : 'bg-warn/15 text-warn'}`}>Priorité {PRIORITES[cmd.priorite].toLowerCase()}</span>}
             </div>
             <p className="mt-2 text-lg">Pour <Link href={`/clients/${cmd.client.id}`} className="font-semibold text-gold hover:underline">{cmd.client.prenom} {cmd.client.nom}</Link></p>
             {payeur && <p className="text-sm text-muted">Payeur : <Link href={`/clients/${payeur.id}`} className="hover:underline">{payeur.prenom} {payeur.nom}</Link></p>}
           </div>
-          <Link href={`/commandes/${cmd.id}/modifier`} className="btn btn-secondary"><Pencil size={16} />Modifier</Link>
+          <div className="flex flex-wrap gap-2">
+            <Link href={`/commandes/${cmd.id}/fiche`} className="btn btn-secondary"><Printer size={16} />Fiche imprimable</Link>
+            <Link href={`/commandes/${cmd.id}/modifier`} className="btn btn-secondary"><Pencil size={16} />Modifier</Link>
+          </div>
         </div>
 
         {cmd.statut !== 'annulee' && (
@@ -117,6 +122,16 @@ export default async function Page({ params, searchParams }: { params: { id: str
           )}
           <div className="sm:ml-auto sm:w-72"><StatutSelect action={changerStatutCommande} id={cmd.id} valeur={cmd.statut} /></div>
         </div>
+        {cloturee && (
+          <div className="mt-4 flex flex-col gap-2 rounded-xl bg-surface2 p-3.5 text-sm sm:flex-row sm:items-center sm:justify-between">
+            <span className="text-muted">{cmd.archive_le ? 'Cette commande est archivée : elle reste consultable et retrouvable par la recherche.' : 'Commande terminée : vous pouvez l’archiver pour alléger vos listes. Rien n’est supprimé.'}</span>
+            {cmd.archive_le ? (
+              <form action={restaurerCommande}><input type="hidden" name="id" value={cmd.id} /><button className="btn btn-secondary py-2"><ArchiveRestore size={16} />Restaurer</button></form>
+            ) : (
+              <ConfirmForm action={archiverCommande} titre="Archiver cette commande ?" message="Elle disparaît des listes courantes mais reste consultable dans « Archivées » et par la recherche. Les paiements et l’historique sont conservés." confirmer="Archiver" ton="normal"><input type="hidden" name="id" value={cmd.id} /><button className="btn btn-secondary py-2"><Archive size={16} />Archiver</button></ConfirmForm>
+            )}
+          </div>
+        )}
       </section>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
@@ -160,11 +175,11 @@ export default async function Page({ params, searchParams }: { params: { id: str
                     {!p.annule_le && peutAnnuler && (
                       <details className="mt-2">
                         <summary className="cursor-pointer list-none text-xs font-medium text-muted hover:text-danger [&::-webkit-details-marker]:hidden">Annuler ce paiement…</summary>
-                        <form action={annulerPaiement} className="mt-2 flex flex-col gap-2 sm:flex-row">
+                        <ConfirmForm action={annulerPaiement} titre="Annuler ce paiement ?" message="Le montant sera retiré du total payé et le solde augmentera. L’annulation reste visible dans l’historique." confirmer="Annuler le paiement" className="mt-2 flex flex-col gap-2 sm:flex-row">
                           <input type="hidden" name="id" value={p.id} />
                           <input name="motif" required minLength={3} maxLength={200} className="input py-2" placeholder="Motif de l’annulation (obligatoire)" />
-                          <button className="btn btn-secondary py-2 text-danger">Confirmer l’annulation</button>
-                        </form>
+                          <button className="btn btn-secondary py-2 text-danger">Annuler le paiement</button>
+                        </ConfirmForm>
                       </details>
                     )}
                   </li>

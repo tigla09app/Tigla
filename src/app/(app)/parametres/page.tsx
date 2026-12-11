@@ -4,6 +4,7 @@ import { PageHeader } from '@/components/ComingSoon';
 import { AtelierSettingsForm, ProfilForm } from '@/components/AtelierForms';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { PhotoUploader } from '@/components/PhotoUploader';
+import { ConfirmForm } from '@/components/ConfirmForm';
 import { urlAvatar } from '@/lib/medias';
 import { signOut } from '@/app/actions/auth';
 import { InstallCard } from '@/components/Pwa';
@@ -62,7 +63,7 @@ export default async function Page() {
           <h2 className="text-xl font-bold">Session</h2>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-muted">Connecté avec {user.email}.</p>
-            <form action={signOut}><button className="btn btn-secondary"><LogOut size={17} />Se déconnecter</button></form>
+            <ConfirmForm action={signOut} titre="Se déconnecter ?" message="Vous devrez saisir à nouveau votre email et votre mot de passe pour revenir dans votre espace." confirmer="Se déconnecter" ton="normal"><button className="btn btn-secondary"><LogOut size={17} />Se déconnecter</button></ConfirmForm>
           </div>
         </section>
 

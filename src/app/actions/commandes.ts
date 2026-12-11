@@ -131,3 +131,16 @@ export async function supprimerElement(fd: FormData) {
   if (el.chemin) await supabase.storage.from('medias').remove([el.chemin]);
   revalidatePath(`/commandes/${el.commande_id}`);
 }
+
+async function changerArchivageCommande(fd: FormData, archiver: boolean) {
+  const { supabase, membre } = await getContexte();
+  if (!membre) redirect('/onboarding');
+  const id = String(fd.get('id') ?? '');
+  if (!estUuid(id)) return;
+  let q = supabase.from('commandes').update({ archive_le: archiver ? new Date().toISOString() : null }).eq('id', id);
+  if (archiver) q = q.in('statut', ['livree', 'annulee']); // seules les commandes terminées s'archivent
+  await q;
+  revalidatePath(`/commandes/${id}`); revalidatePath('/commandes'); revalidatePath('/tableau-de-bord');
+}
+export async function archiverCommande(fd: FormData) { await changerArchivageCommande(fd, true); }
+export async function restaurerCommande(fd: FormData) { await changerArchivageCommande(fd, false); }

@@ -5,6 +5,7 @@ import { BellOff, BellRing, Loader2, Send } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { enregistrerAbonnement, enregistrerPreferences, supprimerAbonnement } from '@/app/actions/notifications';
 import { usePwa } from '@/components/Pwa';
+import { useDialogues } from '@/components/Dialogues';
 import { Notice, SubmitButton } from '@/components/ui';
 
 const CLE_PUBLIQUE = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
@@ -18,6 +19,7 @@ function versUint8(b64: string) {
 /** Activation des notifications push sur cet appareil. */
 export function PushCard() {
   const { ios, installee } = usePwa();
+  const { confirmer, informer, toast } = useDialogues();
   const [pret, setPret] = useState(false);
   const [supporte, setSupporte] = useState(false);
   const [active, setActive] = useState(false);
@@ -46,6 +48,14 @@ export function PushCard() {
     setErreur(null); setInfo(null); setOccupe(true);
     try {
       if (!CLE_PUBLIQUE) throw new Error('La clé de notification n’est pas encore configurée sur le site.');
+      if (Notification.permission === 'denied') {
+        await informer({ titre: 'Notifications bloquées', message: 'Votre navigateur bloque les notifications de TIGLA. Touchez le cadenas à gauche de l’adresse du site, choisissez « Paramètres du site », puis passez « Notifications » sur « Autoriser ». Revenez ensuite ici.', bouton: 'J’ai compris' });
+        return;
+      }
+      if (Notification.permission === 'default') {
+        const continuer = await confirmer({ titre: 'Recevoir vos rappels de livraison ?', message: 'TIGLA vous préviendra des livraisons à venir, des essayages et des retards, même quand l’application est fermée. Votre navigateur va ensuite vous demander une dernière confirmation : choisissez « Autoriser ».', confirmer: 'Continuer', annuler: 'Plus tard', ton: 'normal' });
+        if (!continuer) return;
+      }
       const permission = await Notification.requestPermission();
       if (permission !== 'granted') { setRefusee(permission === 'denied'); throw new Error('Autorisation non accordée. Vous pouvez la modifier dans les réglages de votre navigateur.'); }
       const reg = await navigator.serviceWorker.ready;
@@ -57,18 +67,19 @@ export function PushCard() {
       const j: any = sub.toJSON();
       const r = await enregistrerAbonnement({ endpoint: j.endpoint, p256dh: j.keys?.p256dh, auth: j.keys?.auth, ua: navigator.userAgent.slice(0, 200) });
       if (r.error) throw new Error(r.error);
-      setActive(true); setInfo('Notifications activées sur cet appareil.');
+      setActive(true); toast('succes', 'Notifications activées sur cet appareil.');
     } catch (e: any) { setErreur(e?.message ?? 'Activation impossible.'); }
     finally { setOccupe(false); }
   }
 
   async function desactiver() {
+    if (!(await confirmer({ titre: 'Désactiver les notifications ?', message: 'Cet appareil ne recevra plus vos rappels de livraison. Vous pourrez les réactiver à tout moment.', confirmer: 'Désactiver', ton: 'normal' }))) return;
     setErreur(null); setInfo(null); setOccupe(true);
     try {
       const reg = await navigator.serviceWorker.ready;
       const sub = await reg.pushManager.getSubscription();
       if (sub) { const endpoint = sub.endpoint; await sub.unsubscribe(); await supprimerAbonnement(endpoint); }
-      setActive(false); setInfo('Notifications désactivées sur cet appareil.');
+      setActive(false); toast('info', 'Notifications désactivées sur cet appareil.');
     } catch (e: any) { setErreur(e?.message ?? 'Désactivation impossible.'); }
     finally { setOccupe(false); }
   }
@@ -79,7 +90,7 @@ export function PushCard() {
       const { data, error } = await createClient().functions.invoke('envoyer-push-test');
       if (error) throw new Error('La fonction de test n’est pas joignable. Vérifiez son déploiement sur Supabase.');
       if (data?.error) throw new Error(data.error);
-      setInfo(data?.envoyes > 0 ? `Notification de test envoyée (${data.envoyes} appareil${data.envoyes > 1 ? 's' : ''}).` : data?.info ?? 'Aucun appareil n’a reçu la notification.');
+      toast(data?.envoyes > 0 ? 'succes' : 'info', data?.envoyes > 0 ? `Notification de test envoyée (${data.envoyes} appareil${data.envoyes > 1 ? 's' : ''}).` : data?.info ?? 'Aucun appareil n’a reçu la notification.');
     } catch (e: any) { setErreur(e?.message ?? 'Test impossible.'); }
     finally { setOccupe(false); }
   }

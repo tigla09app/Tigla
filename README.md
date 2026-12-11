@@ -1,6 +1,6 @@
 # TIGLA · Plateforme de gestion des ateliers de couture
 
-Version **V7** : V0 (identité), V1 (fondations), V2 (clients, familles, anti-doublons) V3 (mensurations, installation PWA) V4 (commandes, photos, photo de profil et logo) V5 (paiements, soldes, reçus) V6 (calendrier, charge de travail) et V7 (alertes, notifications push, rappels automatiques).
+Version **V8** : V0 (identité), V1 (fondations), V2 (clients, familles, anti-doublons) V3 (mensurations, installation PWA) V4 (commandes, photos, photo de profil et logo) V5 (paiements, soldes, reçus) V6 (calendrier, charge de travail) V7 (alertes, notifications push, rappels automatiques) et V8 (recherche globale, filtres, archivage, fiches imprimables, fenêtres maison).
 
 ## Contenu
 - `src/` : application Next.js 14 (App Router) + Tailwind
@@ -14,7 +14,7 @@ Version **V7** : V0 (identité), V1 (fondations), V2 (clients, familles, anti-do
 Voir `.env.example`. Ne jamais déposer de clés dans GitHub.
 
 ## Migrations SQL (dans l'ordre)
-001 tables · 002 sécurité et fonctions · 003 clients · 004 mesures · 005 correctif droits d'accès · 006 photos de profil et logo · 007 commandes · 008 paiements · 009 calendrier et charge · 010 notifications (réexécutables)
+001 tables · 002 sécurité et fonctions · 003 clients · 004 mesures · 005 correctif droits d'accès · 006 photos de profil et logo · 007 commandes · 008 paiements · 009 calendrier et charge · 010 notifications · 011 recherche et archivage (réexécutables)
 
 ## Edge Functions (à copier dans le tableau de bord Supabase)
 `supabase/functions/rappels-quotidiens/index.ts` et `supabase/functions/envoyer-push-test/index.ts`. Planification : `supabase/planification_rappels.sql`.

@@ -6,6 +6,7 @@ import { Bell, LogOut, Search, Settings } from 'lucide-react';
 import { Avatar } from '@/components/Avatar';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { UserMenu } from '@/components/UserMenu';
+import { ConfirmForm } from '@/components/ConfirmForm';
 import { NAV } from '@/lib/nav';
 import { signOut } from '@/app/actions/auth';
 
@@ -70,13 +71,13 @@ export function AppShell({ atelier, roleLabel, planLabel, nonLues, user, childre
               <p className="truncate text-sm font-semibold">{user.nom || 'Mon compte'}</p>
               <p className="truncate text-xs text-white/55">{user.email}</p>
             </div>
-            <form action={signOut} className="hidden lg:block">
+            <ConfirmForm action={signOut} titre="Se déconnecter ?" message="Vous devrez saisir à nouveau votre email et votre mot de passe pour revenir dans votre espace." confirmer="Se déconnecter" ton="normal" className="hidden lg:block">
               <button className="flex h-9 w-9 items-center justify-center rounded-lg text-white/60 hover:bg-white/10 hover:text-white" aria-label="Se déconnecter" title="Se déconnecter"><LogOut size={18} /></button>
-            </form>
+            </ConfirmForm>
           </div>
-          <form action={signOut} className="lg:hidden">
+          <ConfirmForm action={signOut} titre="Se déconnecter ?" message="Vous devrez saisir à nouveau votre email et votre mot de passe pour revenir dans votre espace." confirmer="Se déconnecter" ton="normal" className="lg:hidden">
             <button className="flex h-11 w-full items-center justify-center rounded-xl text-white/60 hover:bg-white/10 hover:text-white" aria-label="Se déconnecter" title="Se déconnecter"><LogOut size={19} /></button>
-          </form>
+          </ConfirmForm>
         </div>
       </aside>
 
@@ -87,11 +88,12 @@ export function AppShell({ atelier, roleLabel, planLabel, nonLues, user, childre
               <Avatar url={atelier.logoUrl} nom={atelier.nom} size={36} forme="carre" />
               <span className="max-w-[11rem] truncate font-display text-base font-semibold">{atelier.nom}</span>
             </Link>
-            <form action="/clients" method="get" role="search" className="relative hidden max-w-md flex-1 md:block">
+            <form action="/recherche" method="get" role="search" className="relative hidden max-w-md flex-1 md:block">
               <Search size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
-              <input name="q" className="input bg-surface2 pl-10" placeholder="Rechercher un client (nom, téléphone)" aria-label="Rechercher un client" autoComplete="off" />
+              <input name="q" className="input bg-surface2 pl-10" placeholder="Rechercher un client ou une commande" aria-label="Recherche" autoComplete="off" />
             </form>
             <div className="ml-auto flex items-center gap-2">
+              <Link href="/recherche" className="btn-icon md:hidden" aria-label="Rechercher"><Search size={19} /></Link>
               <Link href="/notifications" onClick={aller('/notifications')} className="btn-icon relative" aria-label={nonLues > 0 ? `${nonLues} alerte${nonLues > 1 ? 's' : ''} non lue${nonLues > 1 ? 's' : ''}` : 'Alertes'}>
                 <Bell size={19} />
                 {nonLues > 0 && <span className="absolute right-1 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold text-white">{nonLues > 9 ? '9+' : nonLues}</span>}

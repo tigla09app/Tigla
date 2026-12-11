@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { AlertTriangle } from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import { signOut } from '@/app/actions/auth';
+import { ConfirmForm } from '@/components/ConfirmForm';
 
 /** Affichée quand l'atelier ne peut pas être lu : évite la boucle silencieuse vers l'écran de création. */
 export function ErreurAtelier({ message }: { message: string }) {
@@ -16,7 +17,7 @@ export function ErreurAtelier({ message }: { message: string }) {
           <p className="mt-4 break-words rounded-xl bg-surface2 p-3 text-left text-xs text-muted"><strong>Détail technique :</strong> {message}</p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
             <Link href="/diagnostic" className="btn btn-primary">Lancer le diagnostic</Link>
-            <form action={signOut}><button className="btn btn-secondary w-full">Se déconnecter</button></form>
+            <ConfirmForm action={signOut} titre="Se déconnecter ?" message="Vous devrez saisir à nouveau votre email et votre mot de passe pour revenir dans votre espace." confirmer="Se déconnecter" ton="normal"><button className="btn btn-secondary w-full">Se déconnecter</button></ConfirmForm>
           </div>
         </div>
       </div>

@@ -1,5 +1,6 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useDialogues } from '@/components/Dialogues';
 import { useFormStatus } from 'react-dom';
 import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2 } from 'lucide-react';
 
@@ -50,7 +51,9 @@ export function PasswordField({ label = 'Mot de passe', name = 'password', autoC
 }
 
 export function Notice({ state }: { state: FormState | undefined }) {
-  if (!state?.error && !state?.success) return null;
+  const { toast } = useDialogues();
+  useEffect(() => { if (state?.success) toast('succes', state.success); }, [state, toast]);
+  if (!state?.error) return null;
   const erreur = !!state.error;
   return (
     <div role={erreur ? 'alert' : 'status'}

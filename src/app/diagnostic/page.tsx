@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import { GenerateurCles } from '@/components/GenerateurCles';
+import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 
 export const metadata: Metadata = { title: 'Diagnostic', robots: { index: false } };
@@ -17,6 +18,7 @@ function conseil(msg: string, code?: string) {
 export default async function Page() {
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect('/connexion');
 
   const tables: [string, string][] = [
     ['profils', 'Profils (001)'], ['ateliers', 'Ateliers (001)'], ['membres_atelier', 'Membres d’atelier (001)'],

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ChevronDown, Plus, Ruler } from 'lucide-react';
+import { ArrowLeft, ChevronDown, Plus, Printer, Ruler } from 'lucide-react';
 import { getContexte } from '@/lib/session';
 import { estUuid } from '@/lib/clients';
 import { CHAMPS, delta, fmt, MODELES, ORDRE, type FicheMesures } from '@/lib/mesures';
@@ -72,6 +72,7 @@ export default async function Page({ params }: { params: { id: string } }) {
               <div className="px-5 pb-5">
                 <Valeurs f={f} avant={fiches[i + 1]} />
                 {fiches[i + 1] && <p className="mt-2 text-xs text-muted">Les écarts indiqués sont comparés à la prise du {dateFr(fiches[i + 1].prise_le)}.</p>}
+                <Link href={`/clients/${c.id}/mesures/${f.id}/imprimer`} className="btn btn-secondary mt-4 py-2"><Printer size={16} />Imprimer cette fiche</Link>
                 {f.note && <p className="mt-4 rounded-xl bg-surface2 p-3.5 text-sm"><span className="font-semibold">Note : </span>{f.note}</p>}
               </div>
             </details>
