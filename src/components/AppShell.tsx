@@ -15,11 +15,12 @@ type Props = {
   roleLabel: string;
   planLabel: string;
   nonLues: number;
+  bandeau?: { ton: 'warn' | 'danger'; texte: string } | null;
   user: { nom: string; email: string; photoUrl: string | null };
   children: React.ReactNode;
 };
 
-export function AppShell({ atelier, roleLabel, planLabel, nonLues, user, children }: Props) {
+export function AppShell({ atelier, roleLabel, planLabel, nonLues, bandeau, user, children }: Props) {
   const path = usePathname();
   // Retour visuel immédiat au toucher : la rubrique visée s'allume avant même l'arrivée de la page
   const [attente, setAttente] = useState<string | null>(null);
@@ -103,7 +104,10 @@ export function AppShell({ atelier, roleLabel, planLabel, nonLues, user, childre
             </div>
           </div>
         </header>
-        <main className="mx-auto max-w-7xl px-4 pb-28 pt-6 md:px-8 md:pb-12 md:pt-8 lg:px-10">{children}</main>
+        <main className="mx-auto max-w-7xl px-4 pb-28 pt-6 md:px-8 md:pb-12 md:pt-8 lg:px-10">
+          {bandeau && <Link href="/abonnement" onClick={aller('/abonnement')} className={`no-print mb-6 flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm font-semibold ${bandeau.ton === 'danger' ? 'border-danger/30 bg-danger/10 text-danger' : 'border-warn/30 bg-warn/10 text-warn'}`}><span className="flex-1">{bandeau.texte}</span><span className="underline underline-offset-4">Voir les formules</span></Link>}
+          {children}
+        </main>
       </div>
 
       {/* Navigation basse sur smartphone */}

@@ -20,7 +20,7 @@ const semaine = (j: string) => { // numéro de semaine ISO simplifié : année +
 };
 const fmtFcfa = (n: number) => `${n.toLocaleString("fr-FR")} FCFA`;
 
-type Evenement = { atelier_id: string; commande_id: string; type: string; pref: string; cle: string; titre: string; message: string };
+type Evenement = { atelier_id: string; commande_id: string | null; type: string; pref: string; cle: string; titre: string; message: string; roles?: string[]; lien?: string };
 
 Deno.serve(async (req) => {
   if (!Deno.env.get("CRON_SECRET") || req.headers.get("x-cron-secret") !== Deno.env.get("CRON_SECRET")) {
@@ -76,11 +76,48 @@ Deno.serve(async (req) => {
       });
     }
 
+    // 2 bis. Échéances d'abonnement (J-7, J-3, J-1, jour J) : réservées au responsable et aux gestionnaires
+    const { data: echeances } = await admin.from("abonnements").select("id, atelier_id, statut, fin")
+      .in("statut", ["essai", "actif"]).gte("fin", aujourdhui).lte("fin", ajouter(aujourdhui, 7));
+    for (const a of echeances ?? []) {
+      const d = ecart(aujourdhui, a.fin);
+      if (![7, 3, 1, 0].includes(d)) continue;
+      const quand = d === 0 ? "aujourd'hui" : d === 1 ? "demain" : `dans ${d} jours`;
+      evenements.push({
+        atelier_id: a.atelier_id, commande_id: null, type: "abonnement", pref: "", cle: `abo:${a.id}:${a.fin}:${d}`, roles: ["proprietaire", "gestionnaire"], lien: "/abonnement",
+        titre: a.statut === "essai" ? "Fin de la période d'essai" : "Abonnement bientôt expiré",
+        message: a.statut === "essai" ? `Votre essai gratuit se termine ${quand}. Choisissez une formule pour garder le calendrier, les paiements et les notifications.` : `Votre abonnement expire ${quand}. Pensez à le renouveler.`,
+      });
+    }
+
+    // 2 ter. Les ateliers dont la formule n'inclut pas les notifications (ou les paiements) ne reçoivent pas ces rappels
+    const idsAteliers = [...new Set(evenements.map((e) => e.atelier_id))];
+    const droitsAtelier = new Map<string, Record<string, boolean>>();
+    if (idsAteliers.length) {
+      const { data: abos } = await admin.from("abonnements").select("atelier_id, formule, statut, fin").in("atelier_id", idsAteliers);
+      const { data: formules } = await admin.from("formules").select("code, fonctionnalites");
+      if (abos && formules && formules.length) {
+        for (const a of abos) {
+          const valide = (a.statut === "essai" || a.statut === "actif") && (!a.fin || a.fin >= aujourdhui);
+          droitsAtelier.set(a.atelier_id, (formules.find((f: any) => f.code === (valide ? a.formule : "decouverte"))?.fonctionnalites ?? {}) as Record<string, boolean>);
+        }
+      }
+    }
+    const autorise = (e: Evenement) => {
+      if (e.type === "abonnement") return true;
+      const f = droitsAtelier.get(e.atelier_id);
+      if (!f) return true;
+      if (f.notifications === false) return false;
+      if (e.type === "solde" && f.paiements === false) return false;
+      return true;
+    };
+    for (let i = evenements.length - 1; i >= 0; i--) if (!autorise(evenements[i])) evenements.splice(i, 1);
+
     if (evenements.length === 0) return reponse({ date: aujourdhui, evenements: 0, alertes: 0, push: 0 });
 
     // 3. Destinataires : tous les membres actifs des ateliers concernés, selon leurs préférences
     const ateliers = [...new Set(evenements.map((e) => e.atelier_id))];
-    const { data: membres } = await admin.from("membres_atelier").select("user_id, atelier_id").in("atelier_id", ateliers).eq("actif", true);
+    const { data: membres } = await admin.from("membres_atelier").select("user_id, atelier_id, role").in("atelier_id", ateliers).eq("actif", true);
     const ids = [...new Set((membres ?? []).map((m) => m.user_id))];
     const { data: prefsLignes } = await admin.from("preferences_notifications").select("*").in("user_id", ids);
     const prefs = new Map((prefsLignes ?? []).map((p: any) => [p.user_id, p]));
@@ -89,8 +126,9 @@ Deno.serve(async (req) => {
     for (const m of membres ?? []) {
       const p: any = prefs.get(m.user_id);
       for (const e of evenements.filter((x) => x.atelier_id === m.atelier_id)) {
-        if (p && p[e.pref] === false) continue;
-        lignes.push({ atelier_id: e.atelier_id, user_id: m.user_id, type: e.type, titre: e.titre, message: e.message, lien: `/commandes/${e.commande_id}`, commande_id: e.commande_id, cle_unique: `${e.cle}` });
+        if (e.roles && !e.roles.includes(m.role)) continue;
+        if (p && e.pref && p[e.pref] === false) continue;
+        lignes.push({ atelier_id: e.atelier_id, user_id: m.user_id, type: e.type, titre: e.titre, message: e.message, lien: e.lien ?? `/commandes/${e.commande_id}`, commande_id: e.commande_id ?? null, cle_unique: `${e.cle}` });
       }
     }
 

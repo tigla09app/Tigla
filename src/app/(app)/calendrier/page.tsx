@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AlertTriangle, CalendarDays, ChevronLeft, ChevronRight, Scissors, Shirt } from 'lucide-react';
 import { getContexte } from '@/lib/session';
+import { Verrouille } from '@/components/Verrouille';
 import { aujourdhui, TYPES_VETEMENT } from '@/lib/commandes';
 import { STATUT } from '@/lib/statuts';
 import { ajouterJours, jourCourt, jourLong, jourSemaine, JOURS_COURTS, moisSuivant, titreMois } from '@/lib/dates';
@@ -11,8 +12,9 @@ import { calculerCharges, niveauCharge, proposerDates, STYLE_NIVEAU } from '@/li
 export const metadata: Metadata = { title: 'Calendrier' };
 
 export default async function Page({ searchParams }: { searchParams: { mois?: string; jour?: string; vue?: string } }) {
-  const { supabase, membre } = await getContexte();
+  const { supabase, membre, droits } = await getContexte();
   if (!membre) return null;
+  if (droits.fonctionnalites.calendrier === false) return <><h1 className="mb-6 text-3xl font-bold md:text-4xl">Calendrier</h1><Verrouille titre="Le calendrier n’est pas inclus dans votre formule" /></>;
   const capacite = membre.atelier.capacite_jour ?? 8;
   const auj = aujourdhui();
   const agenda = searchParams.vue === 'agenda';

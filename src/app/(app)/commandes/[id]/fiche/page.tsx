@@ -10,7 +10,8 @@ import { COMPLEXITES } from '@/lib/charge';
 import { STATUT } from '@/lib/statuts';
 import { urlAvatar } from '@/lib/medias';
 import { Avatar } from '@/components/Avatar';
-import { PrintButton } from '@/components/PrintButton';
+import { DocumentActions } from '@/components/DocumentActions';
+import type { BlocPdf, DocPdf } from '@/lib/pdf';
 
 export const metadata: Metadata = { title: 'Fiche de commande' };
 
@@ -48,12 +49,38 @@ export default async function Page({ params }: { params: { id: string } }) {
     </li>
   );
 
+  const blocs: BlocPdf[] = [
+    { t: 'paires', colonnes: 2, lignes: [
+      ['Client', `${cmd.client.prenom} ${cmd.client.nom}`], ['Téléphone', cmd.client.telephone ?? '-'],
+      ['Payeur', payeur ? `${payeur.prenom} ${payeur.nom}` : 'Le client lui-même'], ['Statut', STATUT[cmd.statut]?.label ?? cmd.statut],
+      ['Reçue le', dateLongue(cmd.date_reception)], ['Date promise', dateLongue(cmd.date_livraison_prevue)],
+      ...(cmd.date_essayage ? [['Essayage', dateLongue(cmd.date_essayage)] as [string, string]] : []),
+      ...(cmd.priorite !== 'normale' ? [['Priorité', PRIORITES[cmd.priorite]] as [string, string]] : []),
+    ] },
+    { t: 'titre', texte: 'Vêtements' },
+    { t: 'liste', lignes: vetements.map((v) => ({ gauche: v.libelle || TYPES_VETEMENT[v.type], droite: `${COMPLEXITES[v.complexite]}${v.temps_estime_heures ? ` · ${String(v.temps_estime_heures).replace('.', ',')} h` : ''}`, sous: v.libelle ? TYPES_VETEMENT[v.type] : undefined })) },
+    ...(tissus.length ? [{ t: 'titre' as const, texte: 'Tissus' }, { t: 'images' as const, items: tissus.map((e) => ({ url: e.chemin ? urls[e.chemin] ?? null : null, legende: [e.couleur, e.quantite, e.origine && ORIGINES[e.origine], e.description].filter(Boolean).join(' · ') })) }] : []),
+    ...(modeles.length ? [{ t: 'titre' as const, texte: 'Modèles souhaités' }, { t: 'images' as const, items: modeles.map((e) => ({ url: e.chemin ? urls[e.chemin] ?? null : null, legende: e.description ?? '' })) }] : []),
+    ...(mesures.length ? [{ t: 'titre' as const, texte: `Mesures (prises le ${dateLongue(fiche!.prise_le)}, en cm)` }, { t: 'paires' as const, colonnes: 3 as const, lignes: mesures.map(([l, v]) => [l, fmt(v)] as [string, string]) }] : []),
+    { t: 'titre', texte: 'Prix et paiements' },
+    { t: 'total', lignes: [
+      { label: 'Prix total', valeur: fmtFcfa(cmd.prix_total) },
+      ...(paiements ?? []).map((x: any) => ({ label: `${dateLongue(x.paye_le)} · ${MODES_PAIEMENT[x.mode]}`, valeur: fmtFcfa(x.montant) })),
+      { label: 'Total payé', valeur: fmtFcfa(totalPaye) },
+      { label: 'Reste à payer', valeur: cmd.prix_total > 0 && solde === 0 ? 'Soldé' : fmtFcfa(solde), fort: true },
+    ] },
+    ...(cmd.observations ? [{ t: 'titre' as const, texte: 'Observations' }, { t: 'texte' as const, texte: cmd.observations }] : []),
+    { t: 'signatures', gauche: 'Signature du client', droite: 'Signature de l’atelier' },
+  ];
+  const doc: DocPdf = { fichier: `Commande-${cmd.reference}`, titreDoc: 'FICHE DE COMMANDE', reference: cmd.reference, date: `Reçue le ${dateLongue(cmd.date_reception)}`, atelier: { nom: a.nom, contact: [a.ville, a.telephone].filter(Boolean).join(' · '), logoUrl: urlAvatar(a.logo_path) }, blocs };
+  const message = `Bonjour ${cmd.client.prenom}, voici la fiche de votre commande ${cmd.reference} chez ${a.nom}. Livraison prévue le ${dateLongue(cmd.date_livraison_prevue)}.`;
+
   return (
     <>
       <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-3">
         <Link href={`/commandes/${params.id}`} className="inline-flex items-center gap-2 text-sm font-medium text-muted hover:text-ink"><ArrowLeft size={16} />Retour à la commande</Link>
-        <PrintButton />
       </div>
+      <div className="no-print mb-6"><DocumentActions doc={doc} telephone={cmd.client.telephone} message={message} /></div>
       <article className="recu mx-auto max-w-3xl rounded-2xl border border-line bg-white p-6 text-[#141838] shadow-soft sm:p-10">
         <header className="flex flex-wrap items-start justify-between gap-4 border-b border-[#dfe0ea] pb-5">
           <div className="flex items-center gap-3.5"><Avatar url={urlAvatar(a.logo_path)} nom={a.nom} size={56} forme="carre" /><div><p className="font-display text-xl font-bold">{a.nom}</p><p className="text-sm text-[#666b8a]">{[a.ville, a.telephone].filter(Boolean).join(' · ')}</p></div></div>

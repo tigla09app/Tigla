@@ -8,6 +8,7 @@ import { archiverCommande, changerStatutCommande, changerStatutVetement, restaur
 import { annulerPaiement } from '@/app/actions/paiements';
 import { PaiementForm } from '@/components/PaiementForm';
 import { ConfirmForm } from '@/components/ConfirmForm';
+import { Verrouille } from '@/components/Verrouille';
 import { aujourdhui, dateLongue, etatDelai, fmtFcfa, LIBELLES_JOURNAL, MODES_PAIEMENT, NATURES_PAIEMENT, ORIGINES, PRIORITES, TYPES_VETEMENT } from '@/lib/commandes';
 import { PARCOURS, STATUT, SUIVANT } from '@/lib/statuts';
 import { COMPLEXITES } from '@/lib/charge';
@@ -18,8 +19,9 @@ export const metadata: Metadata = { title: 'Commande' };
 
 export default async function Page({ params, searchParams }: { params: { id: string }; searchParams: { nouvelle?: string } }) {
   if (!estUuid(params.id)) notFound();
-  const { supabase, membre } = await getContexte();
+  const { supabase, membre, droits } = await getContexte();
   if (!membre) return null;
+  const paiementsOuverts = droits.fonctionnalites.paiements !== false;
 
   const { data: c } = await supabase.from('commandes')
     .select('*, client:clients(id, prenom, nom, telephone, client_principal_id), vetements(id, type, libelle, statut, cree_le, complexite, temps_estime_heures), commande_elements(id, type, chemin, couleur, description, quantite, origine, cree_le)')
@@ -157,6 +159,7 @@ export default async function Page({ params, searchParams }: { params: { id: str
             {!cloturee && <div className="mt-6"><ElementUploader commandeId={cmd.id} atelierId={membre.atelier.id} /></div>}
           </section>
 
+          {!paiementsOuverts ? <Verrouille compact titre="Les paiements ne sont pas inclus dans votre formule" texte="Le suivi des avances, des soldes et des reçus fait partie de la formule Professionnelle et de la formule Atelier. Vos paiements déjà enregistrés sont conservés." /> : (<>
           <section id="paiement" className="card scroll-mt-24 p-6">
             <h2 className="flex items-center gap-2 text-xl font-bold"><Wallet size={20} className="text-gold" />Paiements</h2>
             {paiements.length > 0 ? (
@@ -195,6 +198,8 @@ export default async function Page({ params, searchParams }: { params: { id: str
               <div className="mt-6 border-t border-line pt-6"><h3 className="mb-4 font-display text-lg font-bold">Enregistrer un paiement</h3><PaiementForm commandeId={cmd.id} solde={solde} aujourdhui={aujourdhui()} /></div>
             )}
           </section>
+
+          </>)}
 
           {cmd.observations && <section className="card p-6"><h2 className="text-xl font-bold">Observations</h2><p className="mt-3 whitespace-pre-line text-muted">{cmd.observations}</p></section>}
         </div>

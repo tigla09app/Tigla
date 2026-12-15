@@ -7,8 +7,9 @@ import { fmtFcfa, MODES_PAIEMENT } from '@/lib/commandes';
 export type PaiementState = { error?: string; success?: string; recuId?: string } | null;
 
 export async function enregistrerPaiement(_: PaiementState, fd: FormData): Promise<PaiementState> {
-  const { supabase, membre } = await getContexte();
+  const { supabase, membre, droits } = await getContexte();
   if (!membre) return { error: 'Atelier introuvable.' };
+  if (droits.fonctionnalites.paiements === false) return { error: 'Le suivi des paiements n’est pas inclus dans votre formule actuelle.' };
 
   const commandeId = String(fd.get('commande_id') ?? '');
   if (!estUuid(commandeId)) return { error: 'Commande introuvable.' };

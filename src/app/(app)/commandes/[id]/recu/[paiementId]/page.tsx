@@ -7,7 +7,8 @@ import { estUuid } from '@/lib/clients';
 import { dateLongue, fmtFcfa, MODES_PAIEMENT, NATURES_PAIEMENT, TYPES_VETEMENT } from '@/lib/commandes';
 import { urlAvatar } from '@/lib/medias';
 import { Avatar } from '@/components/Avatar';
-import { PrintButton } from '@/components/PrintButton';
+import { DocumentActions } from '@/components/DocumentActions';
+import type { DocPdf } from '@/lib/pdf';
 
 export const metadata: Metadata = { title: 'Reçu de paiement' };
 
@@ -28,12 +29,29 @@ export default async function Page({ params }: { params: { id: string; paiementI
   const reste = Number(cmd.prix_total) - payeAJour;
   const a = membre.atelier;
 
+  const clientNom = `${cmd.client.prenom} ${cmd.client.nom}`;
+  const vetementsTxt = (cmd.vetements ?? []).map((v: any) => v.libelle || TYPES_VETEMENT[v.type]).join(', ') || '-';
+  const doc: DocPdf = {
+    fichier: `Recu-${p.numero_recu}`, titreDoc: 'REÇU', reference: p.numero_recu, date: dateLongue(p.paye_le),
+    filigrane: p.annule_le ? 'ANNULÉ' : undefined,
+    atelier: { nom: a.nom, contact: [a.ville, a.telephone].filter(Boolean).join(' · '), logoUrl: urlAvatar(a.logo_path) },
+    blocs: [
+      { t: 'paires', colonnes: 2, lignes: [['Reçu de', clientNom], ['Téléphone', cmd.client.telephone ?? '-'], ['Commande', cmd.reference], ['Vêtements', vetementsTxt]] },
+      { t: 'montant', legende: `${NATURES_PAIEMENT[p.nature]} · ${MODES_PAIEMENT[p.mode]}${p.reference_transaction ? ` · Transaction ${p.reference_transaction}` : ''}`, valeur: fmtFcfa(p.montant) },
+      { t: 'total', lignes: [{ label: 'Prix total de la confection', valeur: fmtFcfa(cmd.prix_total) }, { label: 'Total payé à ce jour', valeur: fmtFcfa(payeAJour) }, { label: 'Reste à payer', valeur: reste === 0 ? 'Soldé' : fmtFcfa(reste), fort: true }] },
+      ...(p.note ? [{ t: 'texte' as const, texte: `Note : ${p.note}` }] : []),
+      ...(p.annule_le ? [{ t: 'texte' as const, texte: `Paiement annulé le ${dateLongue(p.annule_le.slice(0, 10))} : ${p.annule_motif}` }] : []),
+      { t: 'signatures', gauche: 'Signature du client', droite: 'Cachet et signature de l’atelier' },
+    ],
+  };
+  const message = `Bonjour ${cmd.client.prenom}, voici votre reçu ${p.numero_recu} de ${a.nom} : ${fmtFcfa(p.montant)} reçus. Merci de votre confiance !`;
+
   return (
     <>
       <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-3">
         <Link href={`/commandes/${params.id}#paiement`} className="inline-flex items-center gap-2 text-sm font-medium text-muted hover:text-ink"><ArrowLeft size={16} />Retour à la commande</Link>
-        <PrintButton />
       </div>
+      <div className="no-print mb-6"><DocumentActions doc={doc} telephone={cmd.client.telephone} message={message} /></div>
 
       <article className="recu relative mx-auto max-w-2xl overflow-hidden rounded-2xl border border-line bg-white p-6 text-[#141838] shadow-soft sm:p-10">
         {p.annule_le && <div className="pointer-events-none absolute inset-0 flex items-center justify-center" aria-hidden><span className="-rotate-12 rounded-xl border-4 border-red-500/40 px-6 py-2 font-display text-5xl font-bold uppercase text-red-500/30">Annulé</span></div>}

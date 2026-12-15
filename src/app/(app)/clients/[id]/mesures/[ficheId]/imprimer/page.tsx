@@ -8,7 +8,8 @@ import { dateLongue } from '@/lib/commandes';
 import { CHAMPS, fmt, MODELES, ORDRE } from '@/lib/mesures';
 import { urlAvatar } from '@/lib/medias';
 import { Avatar } from '@/components/Avatar';
-import { PrintButton } from '@/components/PrintButton';
+import { DocumentActions } from '@/components/DocumentActions';
+import type { DocPdf } from '@/lib/pdf';
 
 export const metadata: Metadata = { title: 'Fiche de mesures' };
 
@@ -24,12 +25,25 @@ export default async function Page({ params }: { params: { id: string; ficheId: 
   const a = membre.atelier;
   const lignes: [string, number][] = [...ORDRE.filter((k) => (f.mesures as any)[k] !== undefined).map((k) => [CHAMPS[k], (f.mesures as any)[k]] as [string, number]), ...((f.champs_perso as any[]) ?? []).map((x) => [x.label, x.valeur] as [string, number])];
 
+  const doc: DocPdf = {
+    fichier: `Mesures-${c.prenom}-${c.nom}-${f.prise_le}`.replace(/\s+/g, '-'), titreDoc: 'FICHE DE MESURES', date: dateLongue(f.prise_le),
+    atelier: { nom: a.nom, contact: [a.ville, a.telephone].filter(Boolean).join(' · '), logoUrl: urlAvatar(a.logo_path) },
+    blocs: [
+      { t: 'paires', colonnes: 2, lignes: [['Client', `${c.prenom} ${c.nom}`], ['Téléphone', c.telephone ?? '-'], ['Modèle', MODELES[f.modele]?.label ?? f.modele], ['Prises le', dateLongue(f.prise_le)]] },
+      { t: 'titre', texte: 'Mesures (en centimètres)' },
+      { t: 'paires', colonnes: 3, lignes: lignes.map(([l, v]) => [l, fmt(v)] as [string, string]) },
+      ...(f.note ? [{ t: 'texte' as const, texte: `Note : ${f.note}` }] : []),
+      { t: 'signatures', gauche: 'Signature du client', droite: 'Signature de l’atelier' },
+    ],
+  };
+  const message = `Bonjour ${c.prenom}, voici votre fiche de mesures du ${dateLongue(f.prise_le)} (${a.nom}).`;
+
   return (
     <>
       <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-3">
         <Link href={`/clients/${params.id}/mesures`} className="inline-flex items-center gap-2 text-sm font-medium text-muted hover:text-ink"><ArrowLeft size={16} />Retour aux mesures</Link>
-        <PrintButton />
       </div>
+      <div className="no-print mb-6"><DocumentActions doc={doc} telephone={c.telephone} message={message} /></div>
       <article className="recu mx-auto max-w-2xl rounded-2xl border border-line bg-white p-6 text-[#141838] shadow-soft sm:p-10">
         <header className="flex flex-wrap items-start justify-between gap-4 border-b border-[#dfe0ea] pb-5">
           <div className="flex items-center gap-3.5"><Avatar url={urlAvatar(a.logo_path)} nom={a.nom} size={52} forme="carre" /><div><p className="font-display text-lg font-bold">{a.nom}</p><p className="text-sm text-[#666b8a]">{[a.ville, a.telephone].filter(Boolean).join(' · ')}</p></div></div>
