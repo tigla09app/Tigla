@@ -4,6 +4,7 @@ import { CheckCircle2, XCircle } from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import { GenerateurCles } from '@/components/GenerateurCles';
 import { redirect } from 'next/navigation';
+import { headers } from 'next/headers';
 import { createClient } from '@/lib/supabase/server';
 
 export const metadata: Metadata = { title: 'Diagnostic', robots: { index: false } };
@@ -24,6 +25,13 @@ export default async function Page() {
     ['profils', 'Profils (001)'], ['ateliers', 'Ateliers (001)'], ['membres_atelier', 'Membres d’atelier (001)'],
     ['clients', 'Clients (003)'], ['fiches_mesures', 'Fiches de mesures (004)'], ['commandes', 'Commandes (007)'], ['paiements', 'Paiements (008)'], ['notifications', 'Notifications (010)'],
   ];
+  // Mesure de vitesse : durée d'une requête depuis le serveur Vercel vers Supabase
+  const mesures: number[] = [];
+  for (let i = 0; i < 3; i++) { const t0 = Date.now(); await supabase.from('profils').select('id', { head: true, count: 'exact' }).eq('id', user.id); mesures.push(Date.now() - t0); }
+  const vitesse = Math.round(mesures.reduce((a, b) => a + b, 0) / mesures.length);
+  const idVercel = headers().get('x-vercel-id') ?? '';
+  const regionVercel = idVercel.split('::').filter(Boolean).pop()?.split('-')[0] ?? 'inconnue';
+
   const resultats = await Promise.all(tables.map(async ([t, label]) => {
     const { count, error } = await supabase.from(t).select('*', { count: 'exact', head: true });
     return { label, ok: !error, count, message: error?.message, code: error?.code };
@@ -36,6 +44,12 @@ export default async function Page() {
       <Logo size={38} />
       <h1 className="mt-8 text-3xl font-bold">Diagnostic</h1>
       <p className="mt-2 text-muted">Cette page vérifie que l’application peut lire chaque table de la base. Connecté en tant que {user?.email}.</p>
+
+      <div className="card mt-6 p-4 text-sm">
+        <p className="font-semibold">Vitesse du serveur</p>
+        <p className="mt-1 text-muted">Une requête de Vercel vers Supabase prend en moyenne <strong className={vitesse > 150 ? 'text-danger' : vitesse > 60 ? 'text-warn' : 'text-success'}>{vitesse} ms</strong>. Région du serveur Vercel : <strong>{regionVercel}</strong>.</p>
+        <p className="mt-1 text-xs text-muted">Moins de 60 ms : excellent. Plus de 150 ms : le serveur Vercel est probablement trop loin de Supabase. Chaque page enchaîne plusieurs requêtes, ce délai se multiplie.</p>
+      </div>
 
       <ul className="card mt-6 divide-y divide-line">
         {resultats.map((r) => (

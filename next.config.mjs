@@ -5,7 +5,7 @@ const nextConfig = {
   typescript: { ignoreBuildErrors: true },
   eslint: { ignoreDuringBuilds: true },
   // Pages déjà visitées gardées en mémoire côté navigateur : navigation instantanée (invalidées à chaque enregistrement)
-  experimental: { staleTimes: { dynamic: 30, static: 180 } },
+  experimental: { staleTimes: { dynamic: 60, static: 300 } },
   async headers() {
     return [
       {

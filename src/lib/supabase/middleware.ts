@@ -1,7 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
-const PROTEGEES = ['/tableau-de-bord', '/clients', '/commandes', '/calendrier', '/paiements', '/parametres', '/onboarding', '/diagnostic', '/notifications', '/recherche', '/abonnement'];
+const PROTEGEES = ['/tableau-de-bord', '/clients', '/commandes', '/calendrier', '/paiements', '/parametres', '/onboarding', '/diagnostic', '/notifications', '/recherche', '/abonnement', '/admin', '/aide'];
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });

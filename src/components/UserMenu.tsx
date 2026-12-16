@@ -1,12 +1,12 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { Crown, LogOut, Settings } from 'lucide-react';
+import { Crown, LifeBuoy, LogOut, Settings, ShieldCheck } from 'lucide-react';
 import { Avatar } from '@/components/Avatar';
 import { signOut } from '@/app/actions/auth';
 import { ConfirmForm } from '@/components/ConfirmForm';
 
-export function UserMenu({ nom, email, photoUrl }: { nom: string; email: string; photoUrl: string | null }) {
+export function UserMenu({ nom, email, photoUrl, estAdmin = false }: { nom: string; email: string; photoUrl: string | null; estAdmin?: boolean }) {
   const [ouvert, setOuvert] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -30,6 +30,8 @@ export function UserMenu({ nom, email, photoUrl }: { nom: string; email: string;
             <p className="truncate text-xs text-muted">{email}</p>
           </div>
           <div className="my-1 h-px bg-line" />
+          {estAdmin && <Link href="/admin" role="menuitem" onClick={() => setOuvert(false)} className="flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-gold hover:bg-surface2"><ShieldCheck size={18} />Administration</Link>}
+          <Link href="/aide" role="menuitem" onClick={() => setOuvert(false)} className="flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium hover:bg-surface2"><LifeBuoy size={18} className="text-muted" />Aide et assistance</Link>
           <Link href="/abonnement" role="menuitem" onClick={() => setOuvert(false)} className="flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium hover:bg-surface2"><Crown size={18} className="text-muted" />Mon abonnement</Link>
           <Link href="/parametres" role="menuitem" onClick={() => setOuvert(false)} className="flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium hover:bg-surface2"><Settings size={18} className="text-muted" />Profil, atelier et photo</Link>
           <ConfirmForm action={signOut} titre="Se déconnecter ?" message="Vous devrez saisir à nouveau votre email et votre mot de passe pour revenir dans votre espace." confirmer="Se déconnecter" ton="normal">

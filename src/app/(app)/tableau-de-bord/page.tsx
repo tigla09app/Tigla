@@ -18,35 +18,34 @@ function salutation() {
 export default async function Page({ searchParams }: { searchParams: { bienvenue?: string } }) {
   const { supabase, profil, membre } = await getContexte();
   if (!membre) return null;
-  const { count: nbClients } = await supabase.from('clients').select('id', { count: 'exact', head: true })
-    .eq('atelier_id', membre.atelier.id).is('client_principal_id', null).is('archive_le', null);
-  const clients = nbClients ?? 0;
-  const { count: nbMesures } = await supabase.from('fiches_mesures').select('id', { count: 'exact', head: true }).eq('atelier_id', membre.atelier.id);
-  const mesures = nbMesures ?? 0;
-
   const atelierId = membre.atelier.id;
+  const capacite = membre.atelier.capacite_jour ?? 8;
   const compter = (f: (q: any) => any) => f(supabase.from('commandes').select('id', { count: 'exact', head: true }).eq('atelier_id', atelierId)).then((r: any) => r.count ?? 0);
-  const [nNouvelles, nEnCours, nPretes, nRetard, urgencesRes, nCommandes] = await Promise.all([
+
+  // Toutes les requêtes partent en même temps : une seule attente au lieu de six
+  const [nbClients, nbMesures, nNouvelles, nEnCours, nPretes, nRetard, nCommandes, urgencesRes, semaineCmd, soldesRes, paiementsRes] = await Promise.all([
+    supabase.from('clients').select('id', { count: 'exact', head: true }).eq('atelier_id', atelierId).is('client_principal_id', null).is('archive_le', null).then((r: any) => r.count ?? 0),
+    supabase.from('fiches_mesures').select('id', { count: 'exact', head: true }).eq('atelier_id', atelierId).then((r: any) => r.count ?? 0),
     compter((q) => q.eq('statut', 'nouvelle')),
     compter((q) => q.in('statut', EN_PRODUCTION.filter((s) => s !== 'nouvelle'))),
     compter((q) => q.eq('statut', 'prete')),
     compter((q) => q.not('statut', 'in', `(${CLOTUREES.join(',')})`).lt('date_livraison_prevue', aujourdhui())),
+    compter((q) => q),
     supabase.from('commandes').select('id, reference, statut, priorite, date_livraison_prevue, client:clients(prenom, nom)')
       .eq('atelier_id', atelierId).not('statut', 'in', `(${CLOTUREES.join(',')})`)
       .or(`date_livraison_prevue.lte.${new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10)},priorite.eq.urgente`)
       .order('date_livraison_prevue', { ascending: true }).limit(6),
-    compter((q) => q),
+    commandesPeriode(supabase, atelierId, aujourdhui(), ajouterJours(aujourdhui(), 6)),
+    supabase.from('v_commandes_finance').select('solde').gt('solde', 0).neq('statut', 'annulee').limit(2000),
+    supabase.from('paiements').select('id', { count: 'exact', head: true }).eq('atelier_id', atelierId).then((r: any) => r.count ?? 0),
   ]);
-  const urgences: any[] = (urgencesRes.data as any[]) ?? [];
-  const capacite = membre.atelier.capacite_jour ?? 8;
-  const semaineCmd = await commandesPeriode(supabase, atelierId, aujourdhui(), ajouterJours(aujourdhui(), 6));
-  const chSemaine = calculerCharges(semaineCmd);
+  const clients = nbClients as number, mesures = nbMesures as number, nPaiements = paiementsRes as number;
+  const urgences: any[] = ((urgencesRes as any).data as any[]) ?? [];
+  const chSemaine = calculerCharges(semaineCmd as any[]);
   const semaine = Array.from({ length: 7 }, (_, i) => { const d = ajouterJours(aujourdhui(), i); const c = chSemaine[d]; return { d, n: c?.commandes ?? 0, niveau: niveauCharge(c?.points ?? 0, capacite), points: c?.points ?? 0 }; });
   const livAujourdhui = semaine[0].n; const livSemaine = semaine.reduce((t, j) => t + j.n, 0);
   const jourSurcharge = semaine.find((j) => j.niveau === 'surcharge');
-  const { data: soldesDus } = await supabase.from('v_commandes_finance').select('solde').gt('solde', 0).neq('statut', 'annulee').limit(2000);
-  const totalDu = (soldesDus ?? []).reduce((t: number, r: any) => t + Number(r.solde), 0);
-  const { count: nPaiements } = await supabase.from('paiements').select('id', { count: 'exact', head: true }).eq('atelier_id', atelierId);
+  const totalDu = (((soldesRes as any).data ?? []) as any[]).reduce((t: number, r: any) => t + Number(r.solde), 0);
   const prenom = (profil?.nom_complet ?? '').split(' ')[0];
   const stats = [
     { l: 'Clients', v: String(clients) },
@@ -61,7 +60,7 @@ export default async function Page({ searchParams }: { searchParams: { bienvenue
     { t: 'Ajouter votre premier client', ok: clients > 0 },
     { t: 'Enregistrer des mesures', ok: mesures > 0 },
     { t: 'Créer votre première commande', ok: nCommandes > 0 },
-    { t: 'Enregistrer une avance', ok: (nPaiements ?? 0) > 0 },
+    { t: 'Enregistrer une avance', ok: nPaiements > 0 },
   ];
   const actions = [
     { l: 'Nouveau client', Icon: UserPlus, href: '/clients/nouveau' }, { l: 'Nouvelle commande', Icon: Scissors, href: '/commandes/nouvelle' },
