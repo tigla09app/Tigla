@@ -5,8 +5,8 @@ const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'https://tigla.vercel.app';
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: '/',
-    name: 'TIGLA · Gestion d’atelier de couture',
-    short_name: 'TIGLA',
+    name: 'Tiigla · Gestion d’atelier de couture',
+    short_name: 'Tiigla',
     description: 'Clients, mesures, commandes et paiements de votre atelier.',
     start_url: '/tableau-de-bord',
     scope: '/',

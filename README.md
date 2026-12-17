@@ -1,4 +1,4 @@
-# TIGLA · Plateforme de gestion des ateliers de couture
+# Tiigla · Plateforme de gestion des ateliers de couture
 
 Version **V11** : V0 (identité), V1 (fondations), V2 (clients, familles, anti-doublons) V3 (mensurations, installation PWA) V4 (commandes, photos, photo de profil et logo) V5 (paiements, soldes, reçus) V6 (calendrier, charge de travail) V7 (alertes, notifications push, rappels automatiques) et V8 (recherche globale, filtres, archivage, fiches imprimables, fenêtres maison) et V9 (PDF et WhatsApp, abonnements, formules et quotas) et V10 (espace administrateur, aide et assistance, annonces, optimisations de vitesse) et V11 (équipes : invitations, rôles et permissions).
 

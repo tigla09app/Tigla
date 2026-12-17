@@ -20,7 +20,7 @@ export default function Page() {
         <ThemeToggle className="border border-line" />
       </header>
       <div>
-        <h1 className="text-4xl font-bold">Design system TIGLA</h1>
+        <h1 className="text-4xl font-bold">Design system Tiigla</h1>
         <p className="mt-2 max-w-2xl text-muted">Indigo de teinture, fil d’or et rouge garance : une identité tirée des tissus et de la couture. Basculez en thème sombre pour vérifier les deux versions.</p>
       </div>
 

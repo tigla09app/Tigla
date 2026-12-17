@@ -27,7 +27,7 @@ export default async function Page() {
       {estSuper && (
         <section className="card mt-6 p-6">
           <h2 className="text-xl font-bold">Ajouter une personne</h2>
-          <p className="mt-1 text-sm text-muted">Elle doit d’abord créer un compte sur TIGLA avec cet email.</p>
+          <p className="mt-1 text-sm text-muted">Elle doit d’abord créer un compte sur Tiigla avec cet email.</p>
           <ActionForm action={actionEquipeAjouter} reinitialiser className="mt-4 grid gap-3 sm:grid-cols-[1fr_11rem_auto]" confirmation={{ titre: 'Donner accès à l’administration ?', message: 'Cette personne pourra consulter l’espace d’administration selon le rôle choisi.', confirmer: 'Donner l’accès', ton: 'normal' }}>
             <input name="email" type="email" required className="input" placeholder="email@exemple.com" aria-label="Email" />
             <select name="role" className="input" defaultValue="support" aria-label="Rôle"><option value="support">Support</option><option value="administrateur">Administrateur</option></select>

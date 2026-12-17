@@ -1,4 +1,4 @@
-// TIGLA · Edge Function « rappels-quotidiens »
+// Tiigla · Edge Function « rappels-quotidiens »
 // Lancée chaque jour par la planification (pg_cron). Crée les alertes de l'application et envoie les notifications push :
 //   livraisons à J-7, J-3, J-1, le jour J, retards, essayages (veille et jour J) et soldes à encaisser.
 // Réglage au déploiement : désactiver « Verify JWT » (l'accès est protégé par le secret CRON_SECRET).

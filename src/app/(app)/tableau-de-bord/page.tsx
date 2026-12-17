@@ -151,7 +151,7 @@ export default async function Page({ searchParams }: { searchParams: { bienvenue
 
         <section className="card p-6">
           <h2 className="text-xl font-bold">Prise en main</h2>
-          <p className="mt-1 text-sm text-muted">Les étapes pour faire vivre votre atelier sur TIGLA.</p>
+          <p className="mt-1 text-sm text-muted">Les étapes pour faire vivre votre atelier sur Tiigla.</p>
           <ol className="mt-5 space-y-3.5">
             {etapes.map((e) => (
               <li key={e.t} className="flex items-center gap-3 text-[15px]">

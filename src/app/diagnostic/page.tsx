@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import { Logo } from '@/components/Logo';
+import { MesuresVitesse } from '@/components/MesuresVitesse';
 import { GenerateurCles } from '@/components/GenerateurCles';
 import { redirect } from 'next/navigation';
 import { headers } from 'next/headers';
@@ -27,8 +28,10 @@ export default async function Page() {
   ];
   // Mesure de vitesse : durée d'une requête depuis le serveur Vercel vers Supabase
   const mesures: number[] = [];
-  for (let i = 0; i < 3; i++) { const t0 = Date.now(); await supabase.from('profils').select('id', { head: true, count: 'exact' }).eq('id', user.id); mesures.push(Date.now() - t0); }
-  const vitesse = Math.round(mesures.reduce((a, b) => a + b, 0) / mesures.length);
+  const requete = async () => { const t0 = Date.now(); await supabase.from('profils').select('id', { head: true, count: 'exact' }).eq('id', user.id); return Date.now() - t0; };
+  const premiere = await requete();                       // 1re requête : ouverture de la connexion
+  for (let i = 0; i < 5; i++) mesures.push(await requete());
+  const vitesse = [...mesures].sort((x, y) => x - y)[2];  // médiane des 5 suivantes
   const idVercel = headers().get('x-vercel-id') ?? '';
   const partiesVercel = idVercel.split('::').filter(Boolean);
   const regionVercel = partiesVercel.length >= 3 ? partiesVercel[1] : partiesVercel[0] ?? 'inconnue'; // format : région d’entrée::région de la fonction::identifiant
@@ -48,9 +51,11 @@ export default async function Page() {
 
       <div className="card mt-6 p-4 text-sm">
         <p className="font-semibold">Vitesse du serveur</p>
-        <p className="mt-1 text-muted">Une requête de Vercel vers Supabase prend en moyenne <strong className={vitesse > 150 ? 'text-danger' : vitesse > 60 ? 'text-warn' : 'text-success'}>{vitesse} ms</strong>. Région du serveur Vercel : <strong>{regionVercel}</strong>.</p>
-        <p className="mt-1 text-xs text-muted">Moins de 60 ms : excellent. Plus de 150 ms : le serveur Vercel est probablement trop loin de Supabase. Chaque page enchaîne plusieurs requêtes, ce délai se multiplie.</p>
+        <p className="mt-1 text-muted">Une requête de Vercel vers Supabase prend <strong className={vitesse > 150 ? 'text-danger' : vitesse > 60 ? 'text-warn' : 'text-success'}>{vitesse} ms</strong> en régime normal (médiane) et {premiere} ms pour la toute première, qui ouvre la connexion. Région du serveur Vercel : <strong>{regionVercel}</strong>.</p>
+        <p className="mt-1 text-xs text-muted">Moins de 60 ms : excellent. Plus de 150 ms en régime normal : le serveur Vercel est probablement trop loin de Supabase. Une première requête lente est normale (réveil du serveur).</p>
       </div>
+
+      <MesuresVitesse />
 
       <ul className="card mt-6 divide-y divide-line">
         {resultats.map((r) => (

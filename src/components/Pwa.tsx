@@ -135,7 +135,7 @@ export function InstallPrompt() {
           <div className="flex items-center gap-4 pr-8">
             <LogoMark size={52} />
             <div>
-              <h2 id="pwa-titre" className="text-lg font-bold leading-tight">Installer TIGLA</h2>
+              <h2 id="pwa-titre" className="text-lg font-bold leading-tight">Installer Tiigla</h2>
               <p className="text-sm text-muted">Gratuit, sans passer par une boutique.</p>
             </div>
           </div>
@@ -174,10 +174,10 @@ export function InstallCard() {
   const { pret, installee, peutInstaller, ios, installer } = usePwa();
   const [guide, setGuide] = useState(false);
   if (!pret) return <p className="text-sm text-muted">Vérification…</p>;
-  if (installee) return <p className="flex items-center gap-2 text-sm font-medium text-success"><Check size={17} />TIGLA est installée sur cet appareil.</p>;
+  if (installee) return <p className="flex items-center gap-2 text-sm font-medium text-success"><Check size={17} />Tiigla est installée sur cet appareil.</p>;
   if (peutInstaller) return (
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <p className="text-sm text-muted">Ajoutez TIGLA à votre écran d’accueil pour l’ouvrir comme une vraie application.</p>
+      <p className="text-sm text-muted">Ajoutez Tiigla à votre écran d’accueil pour l’ouvrir comme une vraie application.</p>
       <button onClick={() => installer()} className="btn btn-primary"><Download size={17} />Installer</button>
     </div>
   );
@@ -186,5 +186,5 @@ export function InstallCard() {
       <p className="text-sm text-muted">Sur iPhone et iPad : touchez <strong>Partager</strong>, puis <strong>Sur l’écran d’accueil</strong>, puis <strong>Ajouter</strong>.</p>
     </div>
   );
-  return <p className="text-sm text-muted">Pour installer TIGLA, utilisez le menu de votre navigateur (« Installer l’application » ou « Ajouter à l’écran d’accueil »). L’option apparaît dans Chrome, Edge et Safari.</p>;
+  return <p className="text-sm text-muted">Pour installer Tiigla, utilisez le menu de votre navigateur (« Installer l’application » ou « Ajouter à l’écran d’accueil »). L’option apparaît dans Chrome, Edge et Safari.</p>;
 }

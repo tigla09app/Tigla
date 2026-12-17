@@ -1,4 +1,4 @@
-// TIGLA · Edge Function « envoyer-push-test »
+// Tiigla · Edge Function « envoyer-push-test »
 // Envoie une notification de test aux appareils de l'utilisateur connecté.
 // Réglage au déploiement : désactiver « Verify JWT » (l'identité est vérifiée dans le code).
 import { createClient } from "npm:@supabase/supabase-js@2";

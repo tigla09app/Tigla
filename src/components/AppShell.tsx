@@ -46,7 +46,7 @@ export function AppShell({ atelier, roleLabel, planLabel, nonLues, bandeau, estA
         </div>
       )}
 
-      {/* Barre latérale : réduite sur tablette, complète sur ordinateur. Espace de l'atelier : pas de logo TIGLA. */}
+      {/* Barre latérale : réduite sur tablette, complète sur ordinateur. Espace de l'atelier : pas de logo Tiigla. */}
       <aside className="no-print fixed inset-y-0 left-0 z-40 hidden w-20 flex-col bg-night text-white md:flex lg:w-72">
         <Link href="/tableau-de-bord" onClick={aller('/tableau-de-bord')} className="mx-3 mb-3 mt-4 flex items-center justify-center gap-3.5 rounded-2xl p-2 hover:bg-white/5 lg:justify-start lg:p-3" aria-label="Accueil de l’atelier">
           <Avatar url={atelier.logoUrl} nom={atelier.nom} size={48} forme="carre" />
@@ -57,7 +57,7 @@ export function AppShell({ atelier, roleLabel, planLabel, nonLues, bandeau, estA
         </Link>
         <nav className="flex-1 space-y-1 px-3" aria-label="Navigation principale">
           {NAV.map(({ href, label, icon: Icon }) => (
-            <Link key={href} href={href} title={label} onClick={aller(href)} aria-current={actif(href) ? 'page' : undefined}
+            <Link key={href} href={href} prefetch title={label} onClick={aller(href)} aria-current={actif(href) ? 'page' : undefined}
               className={`relative flex h-12 items-center justify-center gap-3.5 rounded-xl text-[15px] font-medium transition lg:justify-start lg:px-4 ${actif(href) ? 'bg-gold-bright/15 text-gold-bright' : 'text-white/65 hover:bg-white/5 hover:text-white'}`}>
               {actif(href) && <span className="absolute bottom-3 left-0 top-3 w-1 rounded-r bg-gold-bright" />}
               <Icon size={20} /><span className="hidden lg:inline">{label}</span>
@@ -119,7 +119,7 @@ export function AppShell({ atelier, roleLabel, planLabel, nonLues, bandeau, estA
         <ul className="grid grid-cols-5">
           {NAV.map(({ href, label, icon: Icon }) => (
             <li key={href}>
-              <Link href={href} onClick={aller(href)} aria-current={actif(href) ? 'page' : undefined}
+              <Link href={href} prefetch onClick={aller(href)} aria-current={actif(href) ? 'page' : undefined}
                 className={`flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium transition active:bg-surface2 ${actif(href) ? 'text-gold' : 'text-muted'}`}>
                 <span className={`flex h-7 w-12 items-center justify-center rounded-full transition ${actif(href) ? 'bg-gold-bright/20' : ''}`}><Icon size={20} /></span>
                 {label}

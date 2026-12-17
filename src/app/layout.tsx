@@ -8,10 +8,10 @@ const display = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-disp
 const sans = Figtree({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
 
 export const metadata: Metadata = {
-  title: { default: 'TIGLA · Gestion d’atelier de couture', template: '%s · TIGLA' },
+  title: { default: 'Tiigla · Gestion d’atelier de couture', template: '%s · Tiigla' },
   description: 'Clients, mesures, tissus, commandes, délais et paiements : tout votre atelier de couture au même endroit.',
-  applicationName: 'TIGLA',
-  appleWebApp: { capable: true, title: 'TIGLA', statusBarStyle: 'black' },
+  applicationName: 'Tiigla',
+  appleWebApp: { capable: true, title: 'Tiigla', statusBarStyle: 'black' },
   formatDetection: { telephone: false },
   other: { 'mobile-web-app-capable': 'yes' },
 };

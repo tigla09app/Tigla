@@ -21,7 +21,7 @@ export function GenerateurCles() {
   return (
     <div className="card mt-6 p-5">
       <h2 className="flex items-center gap-2 text-lg font-bold"><KeyRound size={18} className="text-gold" />Outil : clés des notifications push</h2>
-      <p className="mt-1 text-sm text-muted">À utiliser une seule fois, pour la configuration des notifications. Les clés sont créées dans votre navigateur ; rien n’est envoyé ni enregistré par TIGLA.</p>
+      <p className="mt-1 text-sm text-muted">À utiliser une seule fois, pour la configuration des notifications. Les clés sont créées dans votre navigateur ; rien n’est envoyé ni enregistré par Tiigla.</p>
       <button onClick={generer} className="btn btn-secondary mt-4">Générer une paire de clés</button>
       {cles && (
         <div className="mt-4 space-y-4">

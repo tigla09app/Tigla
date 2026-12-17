@@ -18,7 +18,7 @@ export function Suspendu({ motif, contact }: { motif?: string | null; contact: R
           {(tel || wa) && <p className="mt-5 text-sm text-muted">Contactez {contact.contact_nom || 'le service client'} pour en savoir plus :</p>}
           <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:justify-center">
             {tel && <a href={`tel:${tel.replace(/\s/g, '')}`} className="btn btn-secondary"><Phone size={17} />{tel}</a>}
-            {wa && <a href={lienWhatsApp(wa, 'Bonjour, mon espace TIGLA est suspendu. Pouvez-vous m’aider ?')} target="_blank" rel="noopener noreferrer" className="btn bg-[#1faa59] text-white hover:brightness-110"><MessageCircle size={17} />WhatsApp</a>}
+            {wa && <a href={lienWhatsApp(wa, 'Bonjour, mon espace Tiigla est suspendu. Pouvez-vous m’aider ?')} target="_blank" rel="noopener noreferrer" className="btn bg-[#1faa59] text-white hover:brightness-110"><MessageCircle size={17} />WhatsApp</a>}
           </div>
           <ConfirmForm action={signOut} titre="Se déconnecter ?" message="Vous devrez saisir à nouveau votre email et votre mot de passe." confirmer="Se déconnecter" ton="normal" className="mt-6"><button className="btn btn-ghost">Se déconnecter</button></ConfirmForm>
         </div>

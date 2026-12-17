@@ -1,4 +1,4 @@
-/* TIGLA · service worker minimal (V3)
+/* Tiigla · service worker minimal (V3)
    - rend l'application installable
    - affiche une page claire en l'absence de connexion
    - ne met JAMAIS en cache les données de l'atelier (confidentialité)
@@ -31,9 +31,9 @@ self.addEventListener('fetch', (event) => {
 /* Notifications push : rappels de livraison, essayages, soldes */
 self.addEventListener('push', (event) => {
   let d = {};
-  try { d = event.data ? event.data.json() : {}; } catch (e) { d = { titre: 'TIGLA', message: event.data ? event.data.text() : '' }; }
+  try { d = event.data ? event.data.json() : {}; } catch (e) { d = { titre: 'Tiigla', message: event.data ? event.data.text() : '' }; }
   event.waitUntil(
-    self.registration.showNotification(d.titre || 'TIGLA', {
+    self.registration.showNotification(d.titre || 'Tiigla', {
       body: d.message || '',
       icon: '/icon-192.png',
       badge: '/icon-192.png',

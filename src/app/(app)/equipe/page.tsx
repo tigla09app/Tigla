@@ -82,7 +82,7 @@ export default async function Page() {
                   <li key={i.id} className="rounded-xl border border-line p-4">
                     <div className="flex flex-wrap items-center gap-2"><span className="font-semibold">{i.email}</span><span className="badge bg-surface2 text-muted">{ROLES_EQUIPE[i.role]}</span></div>
                     <p className="mb-3 mt-1 text-xs text-muted">Valable jusqu’au {dateLongue(i.expire_le.slice(0, 10))}</p>
-                    <PartageLien lien={`${base}/invitation/${i.jeton}`} message={`Bonjour, vous êtes invité(e) à rejoindre l’atelier « ${membre.atelier.nom} » sur TIGLA. Ouvrez ce lien pour accepter : ${base}/invitation/${i.jeton}`} />
+                    <PartageLien lien={`${base}/invitation/${i.jeton}`} message={`Bonjour, vous êtes invité(e) à rejoindre l’atelier « ${membre.atelier.nom} » sur Tiigla. Ouvrez ce lien pour accepter : ${base}/invitation/${i.jeton}`} />
                     <ActionForm action={annulerInvitation} className="mt-3" confirmation={{ titre: 'Annuler cette invitation ?', message: 'Le lien ne fonctionnera plus.', confirmer: 'Annuler l’invitation' }}><input type="hidden" name="id" value={i.id} /><SubmitButton className="btn btn-ghost py-2 text-danger">Annuler l’invitation</SubmitButton></ActionForm>
                   </li>
                 ))}

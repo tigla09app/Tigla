@@ -1,11 +1,11 @@
 'use client';
 import { useId } from 'react';
 
-/** Symbole TIGLA : un point de couture (le T) traversé par une aiguille dont le fil se déroule. */
+/** Symbole Tiigla : un point de couture (le T) traversé par une aiguille dont le fil se déroule. */
 export function LogoMark({ size = 40, className = '' }: { size?: number; className?: string }) {
   const id = useId().replace(/:/g, '');
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" role="img" aria-label="TIGLA" className={className}>
+    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" role="img" aria-label="Tiigla" className={className}>
       <defs>
         <linearGradient id={`${id}b`} x1="8" y1="2" x2="56" y2="62" gradientUnits="userSpaceOnUse">
           <stop stopColor="#273170" />
@@ -26,13 +26,13 @@ export function LogoMark({ size = 40, className = '' }: { size?: number; classNa
   );
 }
 
-/** Logo complet. La couleur du mot TIGLA suit la couleur du texte du parent. */
+/** Logo complet. La couleur du mot Tiigla suit la couleur du texte du parent. */
 export function Logo({ size = 36, tagline = false, className = '' }: { size?: number; tagline?: boolean; className?: string }) {
   return (
     <span className={`inline-flex items-center gap-3 ${className}`}>
       <LogoMark size={size} />
       <span className="flex flex-col leading-none">
-        <span className="font-display font-bold tracking-[0.14em]" style={{ fontSize: size * 0.66 }}>TIGLA</span>
+        <span className="font-display font-bold tracking-[0.14em]" style={{ fontSize: size * 0.66 }}>TIIGLA</span>
         {tagline && <span className="mt-1 text-[11px] font-medium text-gold-bright">L’atelier, bien tenu.</span>}
       </span>
     </span>

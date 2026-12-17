@@ -12,7 +12,7 @@ export function UserMenu({ nom, email, photoUrl, estAdmin = false }: { nom: stri
 
   useEffect(() => {
     if (!ouvert) return;
-    const clic = (e: MouseEvent | TouchEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOuvert(false); };
+    const clic = (e: MouseEvent | TouchEvent) => { if ((e.target as Element | null)?.closest?.('[data-dialogue]')) return; if (ref.current && !ref.current.contains(e.target as Node)) setOuvert(false); };
     const touche = (e: KeyboardEvent) => { if (e.key === 'Escape') setOuvert(false); };
     document.addEventListener('mousedown', clic); document.addEventListener('touchstart', clic); document.addEventListener('keydown', touche);
     return () => { document.removeEventListener('mousedown', clic); document.removeEventListener('touchstart', clic); document.removeEventListener('keydown', touche); };

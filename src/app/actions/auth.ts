@@ -1,6 +1,6 @@
 'use server';
 import { redirect } from 'next/navigation';
-import { headers } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 
@@ -74,6 +74,9 @@ export async function resetPassword(_: FormState, fd: FormData): Promise<FormSta
 export async function signOut() {
   const supabase = createClient();
   await supabase.auth.signOut();
+  // Par sécurité : suppression explicite des cookies de session
+  const jar = cookies();
+  jar.getAll().filter((c) => c.name.startsWith('sb-')).forEach((c) => jar.delete(c.name));
   redirect('/connexion');
 }
 

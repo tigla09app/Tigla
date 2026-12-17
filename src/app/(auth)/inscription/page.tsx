@@ -9,7 +9,7 @@ export default function Page({ searchParams }: { searchParams: { suite?: string 
   return (
     <>
       <h2 className="text-3xl font-bold">Créez votre compte</h2>
-      <p className="mb-8 mt-2 text-muted">Deux minutes pour ouvrir votre espace privé TIGLA.</p>
+      <p className="mb-8 mt-2 text-muted">Deux minutes pour ouvrir votre espace privé Tiigla.</p>
       <SignupForm suite={suite} />
       <p className="mt-8 text-center text-sm text-muted">
         Déjà inscrit ? <Link href={suite ? `/connexion?suite=${encodeURIComponent(suite)}` : '/connexion'} className="font-semibold text-gold hover:underline">Se connecter</Link>

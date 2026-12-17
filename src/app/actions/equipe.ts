@@ -24,7 +24,7 @@ export async function creerInvitation(_: EquipeState, fd: FormData): Promise<Equ
   const lien = `${baseSite()}/invitation/${data}`;
   return {
     success: 'Invitation créée. Envoyez le lien à la personne : il est valable 7 jours.', lien,
-    message: `Bonjour, ${profil?.nom_complet || 'le responsable'} vous invite à rejoindre l’atelier « ${membre.atelier.nom} » sur TIGLA. Ouvrez ce lien pour accepter : ${lien}`,
+    message: `Bonjour, ${profil?.nom_complet || 'le responsable'} vous invite à rejoindre l’atelier « ${membre.atelier.nom} » sur Tiigla. Ouvrez ce lien pour accepter : ${lien}`,
   };
 }
 

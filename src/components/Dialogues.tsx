@@ -59,7 +59,7 @@ export function Dialogues({ children }: { children: React.ReactNode }) {
       {children}
 
       {courante && (
-        <div className="fixed inset-0 z-[90] flex items-end justify-center bg-night/60 p-3 backdrop-blur-sm sm:items-center sm:p-6" onMouseDown={(e) => { if (e.target === e.currentTarget) fermer(false); }}>
+        <div data-dialogue="1" className="fixed inset-0 z-[90] flex items-end justify-center bg-night/60 p-3 backdrop-blur-sm sm:items-center sm:p-6" onMouseDown={(e) => { if (e.target === e.currentTarget) fermer(false); }}>
           <div role="alertdialog" aria-modal="true" aria-labelledby="dlg-titre" aria-describedby="dlg-message" className="pb-safe w-full max-w-md animate-rise rounded-3xl border border-line bg-surface p-6 shadow-soft">
             <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${danger ? 'bg-danger/15 text-danger' : 'bg-gold-bright/20 text-gold'}`}><Icone size={24} /></span>
             <h2 id="dlg-titre" className="mt-4 text-xl font-bold">{courante.o.titre}</h2>

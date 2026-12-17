@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { AdminShell } from '@/components/AdminShell';
 import { getAdmin } from '@/lib/admin';
 
-export const metadata: Metadata = { title: { default: 'Administration', template: '%s · Administration TIGLA' }, robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: { default: 'Administration', template: '%s · Administration Tiigla' }, robots: { index: false, follow: false } };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const { supabase, user, role } = await getAdmin();

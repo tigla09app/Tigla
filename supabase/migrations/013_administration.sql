@@ -66,7 +66,7 @@ create table if not exists public.parametres_plateforme (
   modifie_le  timestamptz not null default now()
 );
 insert into public.parametres_plateforme (cle, valeur) values
-  ('contact_nom', 'Service client TIGLA'), ('contact_telephone', ''), ('contact_whatsapp', ''), ('contact_email', '')
+  ('contact_nom', 'Service client Tiigla'), ('contact_telephone', ''), ('contact_whatsapp', ''), ('contact_email', '')
 on conflict (cle) do nothing;
 
 create table if not exists public.assistance (
@@ -402,7 +402,7 @@ begin
   perform public.admin_garde(true);
   if p_role not in ('administrateur', 'support') then raise exception 'Rôle invalide.'; end if;
   select id into v_user from auth.users where lower(email) = lower(trim(p_email));
-  if v_user is null then raise exception 'Aucun compte avec cet email : la personne doit d''abord s''inscrire sur TIGLA.'; end if;
+  if v_user is null then raise exception 'Aucun compte avec cet email : la personne doit d''abord s''inscrire sur Tiigla.'; end if;
   insert into public.admins_plateforme (user_id, role, cree_par) values (v_user, p_role, auth.uid())
   on conflict (user_id) do update set role = excluded.role;
   perform public.journaliser_admin('admin_ajoute', 'admin', v_user, jsonb_build_object('email', p_email, 'role', p_role));

@@ -17,13 +17,13 @@ export default async function Page() {
 
   return (
     <>
-      <div className="mb-8"><h1 className="text-3xl font-bold md:text-4xl">Aide et assistance</h1><p className="mt-2 max-w-2xl text-muted">Une question, un problème, une idée pour améliorer TIGLA ? Écrivez-nous : votre retour nous aide beaucoup.</p></div>
+      <div className="mb-8"><h1 className="text-3xl font-bold md:text-4xl">Aide et assistance</h1><p className="mt-2 max-w-2xl text-muted">Une question, un problème, une idée pour améliorer Tiigla ? Écrivez-nous : votre retour nous aide beaucoup.</p></div>
 
       {(c.contact_telephone || c.contact_whatsapp || c.contact_email) && (
         <section className="card mb-6 flex flex-wrap items-center gap-3 p-5">
           <div className="mr-auto"><p className="font-display text-lg font-bold">{c.contact_nom || 'Service client'}</p><p className="text-sm text-muted">Pour une urgence, contactez-nous directement.</p></div>
           {c.contact_telephone && <a href={`tel:${c.contact_telephone.replace(/\s/g, '')}`} className="btn btn-secondary"><Phone size={17} />Appeler</a>}
-          {c.contact_whatsapp && <a href={lienWhatsApp(c.contact_whatsapp, 'Bonjour, j’ai une question sur TIGLA.')} target="_blank" rel="noopener noreferrer" className="btn bg-[#1faa59] text-white hover:brightness-110"><MessageCircle size={17} />WhatsApp</a>}
+          {c.contact_whatsapp && <a href={lienWhatsApp(c.contact_whatsapp, 'Bonjour, j’ai une question sur Tiigla.')} target="_blank" rel="noopener noreferrer" className="btn bg-[#1faa59] text-white hover:brightness-110"><MessageCircle size={17} />WhatsApp</a>}
           {c.contact_email && <a href={`mailto:${c.contact_email}`} className="btn btn-secondary"><Mail size={17} />Écrire</a>}
         </section>
       )}

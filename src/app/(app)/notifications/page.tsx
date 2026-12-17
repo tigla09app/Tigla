@@ -42,7 +42,7 @@ export default async function Page() {
         <div className="card flex flex-col items-center px-6 py-16 text-center">
           <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-soft text-indigo"><Bell size={26} /></span>
           <h2 className="mt-5 text-xl font-bold">Aucune alerte pour le moment</h2>
-          <p className="mt-2 max-w-sm text-muted">Chaque matin, TIGLA vous prévient des livraisons à venir, des retards et des essayages. Activez aussi les notifications sur votre téléphone dans les réglages.</p>
+          <p className="mt-2 max-w-sm text-muted">Chaque matin, Tiigla vous prévient des livraisons à venir, des retards et des essayages. Activez aussi les notifications sur votre téléphone dans les réglages.</p>
           <Link href="/parametres" className="btn btn-primary mt-6">Régler mes notifications</Link>
         </div>
       ) : (

@@ -49,11 +49,11 @@ export function PushCard() {
     try {
       if (!CLE_PUBLIQUE) throw new Error('La clé de notification n’est pas encore configurée sur le site.');
       if (Notification.permission === 'denied') {
-        await informer({ titre: 'Notifications bloquées', message: 'Votre navigateur bloque les notifications de TIGLA. Touchez le cadenas à gauche de l’adresse du site, choisissez « Paramètres du site », puis passez « Notifications » sur « Autoriser ». Revenez ensuite ici.', bouton: 'J’ai compris' });
+        await informer({ titre: 'Notifications bloquées', message: 'Votre navigateur bloque les notifications de Tiigla. Touchez le cadenas à gauche de l’adresse du site, choisissez « Paramètres du site », puis passez « Notifications » sur « Autoriser ». Revenez ensuite ici.', bouton: 'J’ai compris' });
         return;
       }
       if (Notification.permission === 'default') {
-        const continuer = await confirmer({ titre: 'Recevoir vos rappels de livraison ?', message: 'TIGLA vous préviendra des livraisons à venir, des essayages et des retards, même quand l’application est fermée. Votre navigateur va ensuite vous demander une dernière confirmation : choisissez « Autoriser ».', confirmer: 'Continuer', annuler: 'Plus tard', ton: 'normal' });
+        const continuer = await confirmer({ titre: 'Recevoir vos rappels de livraison ?', message: 'Tiigla vous préviendra des livraisons à venir, des essayages et des retards, même quand l’application est fermée. Votre navigateur va ensuite vous demander une dernière confirmation : choisissez « Autoriser ».', confirmer: 'Continuer', annuler: 'Plus tard', ton: 'normal' });
         if (!continuer) return;
       }
       const permission = await Notification.requestPermission();
@@ -96,7 +96,7 @@ export function PushCard() {
   }
 
   if (!pret) return <p className="text-sm text-muted">Vérification…</p>;
-  if (ios && !installee) return <p className="rounded-xl bg-surface2 p-3.5 text-sm text-muted">Sur iPhone et iPad, les notifications ne fonctionnent que si TIGLA est <strong>installée sur l’écran d’accueil</strong> (Partager, puis « Sur l’écran d’accueil »). Ouvrez ensuite l’application depuis son icône pour les activer.</p>;
+  if (ios && !installee) return <p className="rounded-xl bg-surface2 p-3.5 text-sm text-muted">Sur iPhone et iPad, les notifications ne fonctionnent que si Tiigla est <strong>installée sur l’écran d’accueil</strong> (Partager, puis « Sur l’écran d’accueil »). Ouvrez ensuite l’application depuis son icône pour les activer.</p>;
   if (!supporte) return <p className="text-sm text-muted">Ce navigateur ne gère pas les notifications push. Les alertes restent visibles dans l’application, via la cloche.</p>;
 
   return (
@@ -111,7 +111,7 @@ export function PushCard() {
           <button onClick={activer} disabled={occupe || refusee} className="btn btn-primary">{occupe ? <Loader2 className="animate-spin" size={16} /> : <BellRing size={16} />}Activer les notifications</button>
         )}
       </div>
-      <p className="text-sm text-muted">{active ? 'Cet appareil recevra vos rappels, même quand TIGLA est fermée.' : refusee ? 'Les notifications sont bloquées pour ce site. Autorisez-les dans les réglages de votre navigateur, puis revenez ici.' : 'Chaque appareil (téléphone, ordinateur) s’active séparément.'}</p>
+      <p className="text-sm text-muted">{active ? 'Cet appareil recevra vos rappels, même quand Tiigla est fermée.' : refusee ? 'Les notifications sont bloquées pour ce site. Autorisez-les dans les réglages de votre navigateur, puis revenez ici.' : 'Chaque appareil (téléphone, ordinateur) s’active séparément.'}</p>
       {info && <p role="status" className="text-sm font-medium text-success">{info}</p>}
       {erreur && <p role="alert" className="text-sm text-danger">{erreur}</p>}
     </div>

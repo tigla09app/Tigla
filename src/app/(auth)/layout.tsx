@@ -18,7 +18,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <svg className="absolute -left-10 bottom-0 h-[60%] w-[120%] opacity-40" viewBox="0 0 600 400" fill="none" aria-hidden>
           <path d="M-20 340C120 340 140 120 300 140S470 330 640 90" stroke="#D9A94D" strokeWidth="2" strokeDasharray="10 12" strokeLinecap="round" />
         </svg>
-        <Link href="/" aria-label="Accueil TIGLA"><Logo size={44} tagline /></Link>
+        <Link href="/" aria-label="Accueil Tiigla"><Logo size={44} tagline /></Link>
         <div className="relative max-w-md pr-10">
           <h1 className="text-4xl font-bold leading-[1.1] xl:text-5xl">Chaque mesure, chaque tissu, chaque délai à sa place.</h1>
           <ul className="mt-10 space-y-5">
@@ -35,7 +35,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <main className="relative flex min-h-screen items-center justify-center px-5 py-12 sm:px-10">
         <ThemeToggle className="absolute right-4 top-4" />
         <div className="w-full max-w-md">
-          <Link href="/" className="mb-10 inline-block lg:hidden" aria-label="Accueil TIGLA"><Logo size={40} /></Link>
+          <Link href="/" className="mb-10 inline-block lg:hidden" aria-label="Accueil Tiigla"><Logo size={40} /></Link>
           {children}
         </div>
       </main>

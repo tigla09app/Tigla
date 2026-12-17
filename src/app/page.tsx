@@ -30,7 +30,7 @@ export default function Accueil() {
       <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-10 lg:grid-cols-[1.1fr_1fr] lg:pt-16">
         <div className="text-center sm:text-left">
           <h1 className="text-[2.6rem] font-bold leading-[1.05] sm:text-6xl">Votre atelier, du premier mètre au dernier solde.</h1>
-          <p className="mx-auto mt-6 max-w-xl text-lg text-muted sm:mx-0">TIGLA réunit vos clients, leurs mesures, les tissus, les commandes, les délais et les paiements. Fini les cahiers éparpillés et les tissus sans propriétaire.</p>
+          <p className="mx-auto mt-6 max-w-xl text-lg text-muted sm:mx-0">Tiigla réunit vos clients, leurs mesures, les tissus, les commandes, les délais et les paiements. Fini les cahiers éparpillés et les tissus sans propriétaire.</p>
           <div className="mt-9 flex flex-wrap justify-center gap-3 sm:justify-start">
             <Link href="/inscription" className="btn btn-primary px-6 py-3.5 text-base">Ouvrir mon atelier</Link>
             <Link href="/connexion" className="btn btn-secondary px-6 py-3.5 text-base">J’ai déjà un compte</Link>
@@ -117,7 +117,7 @@ export default function Accueil() {
       <footer className="bg-night text-white">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-5 py-10 text-center sm:flex-row sm:text-left">
           <Logo size={34} />
-          <p className="text-sm text-white/60">© 2026 TIGLA · <Credit /></p>
+          <p className="text-sm text-white/60">© 2026 Tiigla · <Credit /></p>
         </div>
       </footer>
     </div>
