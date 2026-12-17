@@ -16,7 +16,7 @@ function salutation() {
 }
 
 export default async function Page({ searchParams }: { searchParams: { bienvenue?: string } }) {
-  const { supabase, profil, membre } = await getContexte();
+  const { supabase, profil, membre, permissions } = await getContexte();
   if (!membre) return null;
   const atelierId = membre.atelier.id;
   const capacite = membre.atelier.capacite_jour ?? 8;
@@ -53,7 +53,7 @@ export default async function Page({ searchParams }: { searchParams: { bienvenue
     { l: 'En cours', v: String(nEnCours) },
     { l: 'Prêtes', v: String(nPretes) },
     { l: 'En retard', v: String(nRetard), alerte: nRetard > 0 },
-    { l: 'Soldes à encaisser', v: fmtFcfa(totalDu) },
+    { l: 'Soldes à encaisser', v: permissions.paiements ? fmtFcfa(totalDu) : '—' },
   ];
   const etapes = [
     { t: 'Ouvrir votre atelier', ok: true },

@@ -16,7 +16,7 @@ const dateFr = (d: string) => new Date(d).toLocaleDateString('fr-FR', { day: 'nu
 
 export default async function Page({ params }: { params: { id: string } }) {
   if (!estUuid(params.id)) notFound();
-  const { supabase } = await getContexte();
+  const { supabase, permissions } = await getContexte();
   const { data: c } = await supabase.from('clients').select('*').eq('id', params.id).maybeSingle();
   if (!c) notFound();
 
@@ -60,6 +60,7 @@ export default async function Page({ params }: { params: { id: string } }) {
             </dl>
           </div>
           <div className="flex flex-wrap gap-2 sm:flex-col">
+            {permissions.clients_ecriture && (<>
             <Link href={`/clients/${c.id}/modifier`} className="btn btn-secondary"><Pencil size={16} />Modifier</Link>
             {archive ? (
               <form action={restaurerClient}>
@@ -72,6 +73,7 @@ export default async function Page({ params }: { params: { id: string } }) {
                 <button className="btn btn-ghost w-full"><Archive size={16} />Archiver</button>
               </ConfirmForm>
             )}
+            </>)}
           </div>
         </div>
         {c.observations && (
@@ -86,7 +88,7 @@ export default async function Page({ params }: { params: { id: string } }) {
         <section className="card p-6">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-xl font-bold">Famille</h2>
-            <Link href={`/clients/nouveau?principal=${idPrincipal}`} className="btn btn-secondary py-2"><UserPlus size={16} />Ajouter un proche</Link>
+            {permissions.clients_ecriture && <Link href={`/clients/nouveau?principal=${idPrincipal}`} className="btn btn-secondary py-2"><UserPlus size={16} />Ajouter un proche</Link>}
           </div>
           {estProche && principal && (
             <Link href={`/clients/${principal.id}`} className="mt-4 flex items-center gap-3 rounded-xl border border-line p-3.5 hover:bg-surface2">
@@ -127,13 +129,13 @@ export default async function Page({ params }: { params: { id: string } }) {
                 </dl>
                 <div className="mt-4 flex flex-wrap gap-2">
                   <Link href={`/clients/${c.id}/mesures`} className="btn btn-secondary py-2">Voir l’historique</Link>
-                  <Link href={`/clients/${c.id}/mesures/nouvelle`} className="btn btn-primary py-2"><Plus size={16} />Nouvelle prise</Link>
+                  {permissions.clients_ecriture && <Link href={`/clients/${c.id}/mesures/nouvelle`} className="btn btn-primary py-2"><Plus size={16} />Nouvelle prise</Link>}
                 </div>
               </>
             ) : (
               <>
                 <p className="mt-4 text-sm text-muted">Aucune mesure enregistrée. Prenez-les une fois, retrouvez-les à chaque commande.</p>
-                <Link href={`/clients/${c.id}/mesures/nouvelle`} className="btn btn-primary mt-4 py-2"><Plus size={16} />Prendre les mesures</Link>
+                {permissions.clients_ecriture && <Link href={`/clients/${c.id}/mesures/nouvelle`} className="btn btn-primary mt-4 py-2"><Plus size={16} />Prendre les mesures</Link>}
               </>
             )}
           </section>
@@ -156,8 +158,8 @@ export default async function Page({ params }: { params: { id: string } }) {
                 ))}
               </ul>
             ) : <p className="mt-4 text-sm text-muted">Aucune commande pour {c.prenom} pour l’instant.</p>}
-            {!archive && <Link href={`/commandes/nouvelle?client=${c.id}`} className="btn btn-primary mt-4 py-2"><Plus size={16} />Nouvelle commande</Link>}
-            <p className={`mt-4 flex items-center gap-2 border-t border-line pt-4 text-sm ${soldeClient > 0 ? 'font-semibold text-warn' : 'text-muted'}`}><Wallet size={16} />{soldeClient > 0 ? `Solde à encaisser : ${fmtFcfa(soldeClient)}` : 'Aucun solde à encaisser'}</p>
+            {!archive && permissions.commandes_ecriture && <Link href={`/commandes/nouvelle?client=${c.id}`} className="btn btn-primary mt-4 py-2"><Plus size={16} />Nouvelle commande</Link>}
+            {permissions.paiements && <p className={`mt-4 flex items-center gap-2 border-t border-line pt-4 text-sm ${soldeClient > 0 ? 'font-semibold text-warn' : 'text-muted'}`}><Wallet size={16} />{soldeClient > 0 ? `Solde à encaisser : ${fmtFcfa(soldeClient)}` : 'Aucun solde à encaisser'}</p>}
           </section>
         </div>
       </div>

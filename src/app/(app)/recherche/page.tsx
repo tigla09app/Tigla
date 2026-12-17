@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: 'Recherche' };
 const motRef = (m: string) => { const t = m.match(/^tg-?(\d+)$/i); return t ? 'TG-' + t[1].padStart(4, '0') : m; };
 
 export default async function Page({ searchParams }: { searchParams: { q?: string } }) {
-  const { supabase, membre } = await getContexte();
+  const { supabase, membre, permissions } = await getContexte();
   if (!membre) return null;
   const q = (searchParams.q ?? '').trim().slice(0, 60);
   const mots = q.split(/\s+/).map((m) => m.replace(/[,()%*\\"]/g, '')).filter(Boolean);
@@ -68,7 +68,7 @@ export default async function Page({ searchParams }: { searchParams: { q?: strin
                 {commandes.map((o) => (
                   <li key={o.commande_id}><Link href={`/commandes/${o.commande_id}`} className="flex items-center gap-3.5 px-4 py-3.5 hover:bg-surface2">
                     <span className="min-w-0 flex-1"><span className="flex flex-wrap items-center gap-2"><span className="font-display font-bold">{o.reference}</span><span className="truncate font-medium">{o.prenom} {o.nom}</span></span>
-                      <span className="mt-1.5 flex flex-wrap gap-2"><span className={`badge ${STATUT[o.statut]?.classes}`}>{STATUT[o.statut]?.court}</span>{o.archive_le && <span className="badge bg-surface2 text-muted">Archivée</span>}{o.statut !== 'annulee' && o.prix_total > 0 && o.solde > 0 && <span className="badge bg-warn/15 text-warn">Reste {fmtFcfa(o.solde)}</span>}</span></span>
+                      <span className="mt-1.5 flex flex-wrap gap-2"><span className={`badge ${STATUT[o.statut]?.classes}`}>{STATUT[o.statut]?.court}</span>{o.archive_le && <span className="badge bg-surface2 text-muted">Archivée</span>}{permissions.paiements && o.statut !== 'annulee' && o.prix_total > 0 && o.solde > 0 && <span className="badge bg-warn/15 text-warn">Reste {fmtFcfa(o.solde)}</span>}</span></span>
                     <ChevronRight size={18} className="shrink-0 text-muted" />
                   </Link></li>
                 ))}

@@ -1,6 +1,7 @@
 'use server';
 import { revalidatePath } from 'next/cache';
 import { getContexte } from '@/lib/session';
+import { lisible } from '@/lib/permissions';
 import { estUuid } from '@/lib/clients';
 import { fmtFcfa, MODES_PAIEMENT } from '@/lib/commandes';
 
@@ -33,7 +34,7 @@ export async function enregistrerPaiement(_: PaiementState, fd: FormData): Promi
     reference_transaction: String(fd.get('reference_transaction') ?? '').trim().slice(0, 60) || null,
     note: String(fd.get('note') ?? '').trim().slice(0, 300) || null,
   }).select('id, numero_recu').single();
-  if (error || !data) return { error: error?.message ?? 'Enregistrement impossible.' };
+  if (error || !data) return { error: lisible(error?.message) ?? 'Enregistrement impossible.' };
 
   revalidatePath(`/commandes/${commandeId}`); revalidatePath('/paiements'); revalidatePath('/tableau-de-bord');
   return { success: `Paiement de ${fmtFcfa(montant)} enregistré (reçu ${data.numero_recu}).`, recuId: data.id };

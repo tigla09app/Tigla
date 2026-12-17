@@ -16,7 +16,7 @@ const dateOk = (d?: string) => (d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : '');
 const motRef = (m: string) => { const t = m.match(/^tg-?(\d+)$/i); return t ? 'TG-' + t[1].padStart(4, '0') : m; };
 
 export default async function Page({ searchParams }: { searchParams: Params }) {
-  const { supabase, membre } = await getContexte();
+  const { supabase, membre, permissions } = await getContexte();
   if (!membre) return null;
   const vue = VUES.some((v) => v.cle === searchParams.vue) ? searchParams.vue! : 'actives';
   const q = (searchParams.q ?? '').trim().slice(0, 60);
@@ -72,7 +72,7 @@ export default async function Page({ searchParams }: { searchParams: Params }) {
           <h1 className="text-3xl font-bold md:text-4xl">Commandes</h1>
           <p className="mt-2 max-w-2xl text-muted">Du plus urgent au plus lointain : suivez chaque vêtement jusqu’à la livraison.</p>
         </div>
-        <Link href="/commandes/nouvelle" className="btn btn-primary"><Plus size={18} />Nouvelle commande</Link>
+        {permissions.commandes_ecriture && <Link href="/commandes/nouvelle" className="btn btn-primary"><Plus size={18} />Nouvelle commande</Link>}
       </div>
 
       <div className="mb-5 space-y-3">
@@ -110,7 +110,7 @@ export default async function Page({ searchParams }: { searchParams: Params }) {
           <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-soft text-indigo"><Scissors size={26} /></span>
           <h2 className="mt-5 text-xl font-bold">{q || nbFiltres ? 'Aucune commande trouvée' : vue === 'actives' ? 'Aucune commande en cours' : 'Rien à afficher ici'}</h2>
           <p className="mt-2 max-w-sm text-muted">{q || nbFiltres ? 'Essayez d’autres mots ou retirez des filtres.' : vue === 'archivees' ? 'Les commandes terminées que vous archivez apparaissent ici, toujours consultables.' : 'Créez une commande pour suivre un vêtement de la prise de mesures jusqu’à la livraison.'}</p>
-          {!q && !nbFiltres && vue === 'actives' && <Link href="/commandes/nouvelle" className="btn btn-primary mt-6"><Plus size={18} />Créer une commande</Link>}
+          {!q && !nbFiltres && vue === 'actives' && permissions.commandes_ecriture && <Link href="/commandes/nouvelle" className="btn btn-primary mt-6"><Plus size={18} />Créer une commande</Link>}
         </div>
       ) : (
         <>
@@ -130,7 +130,7 @@ export default async function Page({ searchParams }: { searchParams: Params }) {
                       <span className="mt-2 flex flex-wrap items-center gap-2">
                         <span className={`badge ${STATUT[c.statut]?.classes}`}>{STATUT[c.statut]?.court}</span>
                         {delai && <span className={`badge ${delai.classes}`}>{delai.label}</span>}
-                        {c.statut !== 'annulee' && c.prix_total > 0 && (c.solde > 0 ? <span className="badge bg-warn/15 text-warn">Reste {fmtFcfa(c.solde)}</span> : <span className="badge bg-success/15 text-success">Soldée</span>)}
+                        {permissions.paiements && c.statut !== 'annulee' && c.prix_total > 0 && (c.solde > 0 ? <span className="badge bg-warn/15 text-warn">Reste {fmtFcfa(c.solde)}</span> : <span className="badge bg-success/15 text-success">Soldée</span>)}
                       </span>
                     </span>
                     <span className="hidden text-right text-sm sm:block"><span className="block font-semibold">{dateCourte(c.date_livraison_prevue)}</span><span className="text-muted">livraison</span></span>

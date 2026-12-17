@@ -30,7 +30,8 @@ export default async function Page() {
   for (let i = 0; i < 3; i++) { const t0 = Date.now(); await supabase.from('profils').select('id', { head: true, count: 'exact' }).eq('id', user.id); mesures.push(Date.now() - t0); }
   const vitesse = Math.round(mesures.reduce((a, b) => a + b, 0) / mesures.length);
   const idVercel = headers().get('x-vercel-id') ?? '';
-  const regionVercel = idVercel.split('::').filter(Boolean).pop()?.split('-')[0] ?? 'inconnue';
+  const partiesVercel = idVercel.split('::').filter(Boolean);
+  const regionVercel = partiesVercel.length >= 3 ? partiesVercel[1] : partiesVercel[0] ?? 'inconnue'; // format : région d’entrée::région de la fonction::identifiant
 
   const resultats = await Promise.all(tables.map(async ([t, label]) => {
     const { count, error } = await supabase.from(t).select('*', { count: 'exact', head: true });

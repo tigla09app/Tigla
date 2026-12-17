@@ -2,6 +2,7 @@
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { getContexte } from '@/lib/session';
+import { lisible } from '@/lib/permissions';
 import { estUuid } from '@/lib/clients';
 import { CHAMPS, MODELES, parseMesure } from '@/lib/mesures';
 
@@ -52,7 +53,7 @@ export async function enregistrerMesures(_: FormState, fd: FormData): Promise<Fo
     prise_le: date,
     note: String(p.note ?? '').trim().slice(0, 500) || null,
   });
-  if (error) return { error: 'Enregistrement impossible : ' + error.message };
+  if (error) return { error: 'Enregistrement impossible : ' + lisible(error.message) };
 
   revalidatePath(`/clients/${clientId}`);
   redirect(`/clients/${clientId}/mesures`);

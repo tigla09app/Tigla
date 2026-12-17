@@ -2,6 +2,7 @@
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { getContexte } from '@/lib/session';
+import { lisible } from '@/lib/permissions';
 import { cleTelephone, estUuid, RELATIONS, type ClientState, type Doublon } from '@/lib/clients';
 
 const txt = (fd: FormData, k: string) => String(fd.get(k) ?? '').trim();
@@ -68,7 +69,7 @@ export async function enregistrerClient(_: ClientState, fd: FormData): Promise<C
     const relation = txt(fd, 'relation');
     if (relation && relation in RELATIONS) maj.relation = relation;
     const { error } = await supabase.from('clients').update(maj).eq('id', id);
-    if (error) return { error: error.code === '23505' ? 'Ce numéro de téléphone est déjà utilisé par un autre client.' : 'Enregistrement impossible : ' + error.message };
+    if (error) return { error: error.code === '23505' ? 'Ce numéro de téléphone est déjà utilisé par un autre client.' : 'Enregistrement impossible : ' + lisible(error.message) };
     revalidatePath('/clients');
     redirect(`/clients/${id}`);
   }
@@ -81,7 +82,7 @@ export async function enregistrerClient(_: ClientState, fd: FormData): Promise<C
     relation: principalId ? (relationBrute in RELATIONS ? relationBrute : 'autre') : null,
   };
   const { data, error } = await supabase.from('clients').insert(ligne).select('id').single();
-  if (error || !data) return { error: error?.code === '23505' ? 'Ce numéro de téléphone est déjà utilisé par un autre client.' : 'Enregistrement impossible : ' + (error?.message ?? 'erreur inconnue') };
+  if (error || !data) return { error: error?.code === '23505' ? 'Ce numéro de téléphone est déjà utilisé par un autre client.' : 'Enregistrement impossible : ' + (lisible(error?.message) ?? 'erreur inconnue') };
   revalidatePath('/clients');
   redirect(`/clients/${data.id}`);
 }

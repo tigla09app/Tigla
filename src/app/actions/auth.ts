@@ -8,6 +8,8 @@ type FormState = { error?: string; success?: string } | null;
 
 const txt = (fd: FormData, k: string) => String(fd.get(k) ?? '').trim();
 
+const suiteSure = (v: string) => (/^\/invitation\/[a-f0-9]{20,80}$/.test(v) ? v : '');
+
 function origine() {
   return headers().get('origin') ?? process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
 }
@@ -28,7 +30,7 @@ export async function signIn(_: FormState, fd: FormData): Promise<FormState> {
   const supabase = createClient();
   const { error } = await supabase.auth.signInWithPassword({ email: txt(fd, 'email'), password: String(fd.get('password') ?? '') });
   if (error) return { error: traduire(error.message) };
-  redirect('/tableau-de-bord');
+  redirect(suiteSure(txt(fd, 'suite')) || '/tableau-de-bord');
 }
 
 export async function signUp(_: FormState, fd: FormData): Promise<FormState> {
@@ -42,11 +44,11 @@ export async function signUp(_: FormState, fd: FormData): Promise<FormState> {
     password,
     options: {
       data: { nom_complet: txt(fd, 'nom_complet'), telephone: txt(fd, 'telephone') },
-      emailRedirectTo: `${origine()}/auth/callback?next=/onboarding`,
+      emailRedirectTo: `${origine()}/auth/callback?next=${encodeURIComponent(suiteSure(txt(fd, 'suite')) || '/onboarding')}`,
     },
   });
   if (error) return { error: traduire(error.message) };
-  if (data.session) redirect('/onboarding');
+  if (data.session) redirect(suiteSure(txt(fd, 'suite')) || '/onboarding');
   return { success: 'Compte créé. Ouvrez l’email de confirmation que nous venons de vous envoyer, puis cliquez sur le lien pour continuer.' };
 }
 

@@ -19,9 +19,11 @@ export const metadata: Metadata = { title: 'Commande' };
 
 export default async function Page({ params, searchParams }: { params: { id: string }; searchParams: { nouvelle?: string } }) {
   if (!estUuid(params.id)) notFound();
-  const { supabase, membre, droits } = await getContexte();
+  const { supabase, membre, droits, permissions } = await getContexte();
   if (!membre) return null;
-  const paiementsOuverts = droits.fonctionnalites.paiements !== false;
+  const paiementsOuverts = droits.fonctionnalites.paiements !== false && permissions.paiements;
+  const peutEcrireCmd = permissions.commandes_ecriture;
+  const peutAvancer = permissions.avancement || peutEcrireCmd;
 
   const { data: c } = await supabase.from('commandes')
     .select('*, client:clients(id, prenom, nom, telephone, client_principal_id), vetements(id, type, libelle, statut, cree_le, complexite, temps_estime_heures), commande_elements(id, type, chemin, couleur, description, quantite, origine, cree_le)')
@@ -69,7 +71,7 @@ export default async function Page({ params, searchParams }: { params: { id: str
         {e.type === 'tissu' && (e.couleur || e.quantite) && <p className="font-semibold">{[e.couleur, e.quantite].filter(Boolean).join(' · ')}</p>}
         {e.origine && <span className="badge bg-indigo-soft text-indigo">{ORIGINES[e.origine]}</span>}
         {e.description && <p className="whitespace-pre-line text-muted">{e.description}</p>}
-        <ConfirmForm action={supprimerElement} titre="Supprimer cet élément ?" message="La photo et les informations de ce tissu ou de ce modèle seront définitivement supprimées." confirmer="Supprimer" className="pt-1"><input type="hidden" name="id" value={e.id} /><button className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-danger"><Trash2 size={13} />Supprimer</button></ConfirmForm>
+        {peutEcrireCmd && <ConfirmForm action={supprimerElement} titre="Supprimer cet élément ?" message="La photo et les informations de ce tissu ou de ce modèle seront définitivement supprimées." confirmer="Supprimer" className="pt-1"><input type="hidden" name="id" value={e.id} /><button className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-danger"><Trash2 size={13} />Supprimer</button></ConfirmForm>}
       </div>
     </li>
   );
@@ -91,7 +93,7 @@ export default async function Page({ params, searchParams }: { params: { id: str
               <h1 className="text-3xl font-bold">{cmd.reference}</h1>
               <span className={`badge ${STATUT[cmd.statut]?.classes}`}>{STATUT[cmd.statut]?.label}</span>
               {delai && <span className={`badge ${delai.classes}`}>{delai.label}</span>}
-              {cmd.statut !== 'annulee' && cmd.prix_total > 0 && (solde === 0 ? <span className="badge bg-success/15 text-success">Soldée</span> : <span className="badge bg-warn/15 text-warn">Reste {fmtFcfa(solde)}</span>)}
+              {permissions.paiements && cmd.statut !== 'annulee' && cmd.prix_total > 0 && (solde === 0 ? <span className="badge bg-success/15 text-success">Soldée</span> : <span className="badge bg-warn/15 text-warn">Reste {fmtFcfa(solde)}</span>)}
               {cmd.archive_le && <span className="badge bg-surface2 text-muted">Archivée</span>}
               {cmd.priorite !== 'normale' && <span className={`badge ${cmd.priorite === 'urgente' ? 'bg-danger/15 text-danger' : 'bg-warn/15 text-warn'}`}>Priorité {PRIORITES[cmd.priorite].toLowerCase()}</span>}
             </div>
@@ -100,7 +102,7 @@ export default async function Page({ params, searchParams }: { params: { id: str
           </div>
           <div className="flex flex-wrap gap-2">
             <Link href={`/commandes/${cmd.id}/fiche`} className="btn btn-secondary"><Printer size={16} />Fiche imprimable</Link>
-            <Link href={`/commandes/${cmd.id}/modifier`} className="btn btn-secondary"><Pencil size={16} />Modifier</Link>
+            {peutEcrireCmd && <Link href={`/commandes/${cmd.id}/modifier`} className="btn btn-secondary"><Pencil size={16} />Modifier</Link>}
           </div>
         </div>
 
@@ -116,15 +118,15 @@ export default async function Page({ params, searchParams }: { params: { id: str
         )}
 
         <div className="mt-6 flex flex-col gap-3 border-t border-line pt-5 sm:flex-row sm:items-center">
-          {!cloturee && suivant && (
+          {peutAvancer && !cloturee && suivant && (
             <form action={changerStatutCommande}>
               <input type="hidden" name="id" value={cmd.id} /><input type="hidden" name="statut" value={suivant} />
               <button className="btn btn-primary w-full sm:w-auto">Passer à « {STATUT[suivant].court} »<ArrowRight size={17} /></button>
             </form>
           )}
-          <div className="sm:ml-auto sm:w-72"><StatutSelect action={changerStatutCommande} id={cmd.id} valeur={cmd.statut} /></div>
+          {peutAvancer && <div className="sm:ml-auto sm:w-72"><StatutSelect action={changerStatutCommande} id={cmd.id} valeur={cmd.statut} /></div>}
         </div>
-        {cloturee && (
+        {cloturee && peutEcrireCmd && (
           <div className="mt-4 flex flex-col gap-2 rounded-xl bg-surface2 p-3.5 text-sm sm:flex-row sm:items-center sm:justify-between">
             <span className="text-muted">{cmd.archive_le ? 'Cette commande est archivée : elle reste consultable et retrouvable par la recherche.' : 'Commande terminée : vous pouvez l’archiver pour alléger vos listes. Rien n’est supprimé.'}</span>
             {cmd.archive_le ? (
@@ -144,7 +146,7 @@ export default async function Page({ params, searchParams }: { params: { id: str
               {vetements.map((v) => (
                 <li key={v.id} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:gap-4">
                   <div className="min-w-0 flex-1"><p className="font-semibold">{v.libelle || TYPES_VETEMENT[v.type]}</p><p className="text-sm text-muted">{v.libelle ? `${TYPES_VETEMENT[v.type]} · ` : ''}Complexité {COMPLEXITES[v.complexite]?.toLowerCase()}{v.temps_estime_heures ? ` · ${String(v.temps_estime_heures).replace('.', ',')} h` : ''}</p></div>
-                  <div className="sm:w-64"><StatutSelect action={changerStatutVetement} id={v.id} commandeId={cmd.id} valeur={v.statut} /></div>
+                  {peutAvancer ? <div className="sm:w-64"><StatutSelect action={changerStatutVetement} id={v.id} commandeId={cmd.id} valeur={v.statut} /></div> : <span className={`badge ${STATUT[v.statut]?.classes}`}>{STATUT[v.statut]?.court}</span>}
                 </li>
               ))}
             </ul>
@@ -156,10 +158,10 @@ export default async function Page({ params, searchParams }: { params: { id: str
             {tissus.length > 0 && <><h3 className="mb-3 mt-5 text-sm font-semibold text-muted">Tissus</h3><ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">{tissus.map((e) => <Carte key={e.id} e={e} />)}</ul></>}
             {modeles.length > 0 && <><h3 className="mb-3 mt-6 text-sm font-semibold text-muted">Modèles souhaités</h3><ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">{modeles.map((e) => <Carte key={e.id} e={e} />)}</ul></>}
             {elements.length === 0 && <p className="mt-4 rounded-xl border border-dashed border-line p-5 text-sm text-muted">Photographiez le tissu et le modèle : ils resteront rattachés à cette commande, pour ne plus jamais confondre un pagne.</p>}
-            {!cloturee && <div className="mt-6"><ElementUploader commandeId={cmd.id} atelierId={membre.atelier.id} /></div>}
+            {!cloturee && peutEcrireCmd && <div className="mt-6"><ElementUploader commandeId={cmd.id} atelierId={membre.atelier.id} /></div>}
           </section>
 
-          {!paiementsOuverts ? <Verrouille compact titre="Les paiements ne sont pas inclus dans votre formule" texte="Le suivi des avances, des soldes et des reçus fait partie de la formule Professionnelle et de la formule Atelier. Vos paiements déjà enregistrés sont conservés." /> : (<>
+          {!paiementsOuverts ? (droits.fonctionnalites.paiements === false ? <Verrouille compact titre="Les paiements ne sont pas inclus dans votre formule" texte="Le suivi des avances, des soldes et des reçus fait partie de la formule Professionnelle et de la formule Atelier. Vos paiements déjà enregistrés sont conservés." /> : <Verrouille compact sansBouton titre="Accès aux paiements non autorisé" texte="Votre rôle ne donne pas accès aux paiements de cette commande. Demandez au responsable de l’atelier de vous l’accorder." />) : (<>
           <section id="paiement" className="card scroll-mt-24 p-6">
             <h2 className="flex items-center gap-2 text-xl font-bold"><Wallet size={20} className="text-gold" />Paiements</h2>
             {paiements.length > 0 ? (
@@ -213,7 +215,7 @@ export default async function Page({ params, searchParams }: { params: { id: str
               <div className="flex justify-between gap-3"><dt className="text-muted">Livraison prévue</dt><dd className="font-semibold">{dateLongue(cmd.date_livraison_prevue)}</dd></div>
               <div className="flex justify-between gap-3 border-t border-line pt-3"><dt className="text-muted">Prix total</dt><dd className="font-display text-lg font-bold">{fmtFcfa(cmd.prix_total)}</dd></div>
             </dl>
-            {cmd.prix_total > 0 && (
+            {permissions.paiements && cmd.prix_total > 0 && (
               <div className="mt-4">
                 <div className="h-2 overflow-hidden rounded-full bg-surface2"><div className="h-full rounded-full bg-gradient-to-r from-gold-bright to-success" style={{ width: `${pourcent}%` }} /></div>
                 <div className="mt-2 flex justify-between text-sm"><span className="text-muted">Payé : <strong className="text-ink">{fmtFcfa(totalPaye)}</strong></span><span className={solde === 0 ? 'font-semibold text-success' : 'font-semibold text-warn'}>{solde === 0 ? 'Soldée' : `Reste ${fmtFcfa(solde)}`}</span></div>

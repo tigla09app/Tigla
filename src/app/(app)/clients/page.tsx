@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: 'Clients' };
 const PAR_PAGE = 30;
 
 export default async function Page({ searchParams }: { searchParams: { q?: string; vue?: string; page?: string } }) {
-  const { supabase, membre } = await getContexte();
+  const { supabase, membre, permissions } = await getContexte();
   if (!membre) return null;
 
   const q = (searchParams.q ?? '').trim().slice(0, 60);
@@ -63,7 +63,7 @@ export default async function Page({ searchParams }: { searchParams: { q?: strin
           <h1 className="text-3xl font-bold md:text-4xl">Clients</h1>
           <p className="mt-2 max-w-2xl text-muted">Votre fichier clients, avec les proches rattachés à chaque famille.</p>
         </div>
-        <Link href="/clients/nouveau" className="btn btn-primary"><Plus size={18} />Nouveau client</Link>
+        {permissions.clients_ecriture && <Link href="/clients/nouveau" className="btn btn-primary"><Plus size={18} />Nouveau client</Link>}
       </div>
 
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -86,7 +86,7 @@ export default async function Page({ searchParams }: { searchParams: { q?: strin
           <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-soft text-indigo"><Users size={26} /></span>
           <h2 className="mt-5 text-xl font-bold">{q ? 'Aucun client trouvé' : archives ? 'Aucun client archivé' : 'Votre fichier clients est vide'}</h2>
           <p className="mt-2 max-w-sm text-muted">{q ? 'Essayez avec un autre nom ou un autre numéro.' : archives ? 'Les clients que vous archivez apparaissent ici, avec tout leur historique.' : 'Ajoutez votre premier client pour commencer à enregistrer ses mesures et ses commandes.'}</p>
-          {!q && !archives && <Link href="/clients/nouveau" className="btn btn-primary mt-6"><Plus size={18} />Ajouter un client</Link>}
+          {!q && !archives && permissions.clients_ecriture && <Link href="/clients/nouveau" className="btn btn-primary mt-6"><Plus size={18} />Ajouter un client</Link>}
         </div>
       ) : (
         <>

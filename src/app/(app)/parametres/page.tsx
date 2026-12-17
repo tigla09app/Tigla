@@ -82,8 +82,8 @@ export default async function Page() {
             </div>
             <div className="flex items-center gap-3 rounded-xl bg-surface2 p-3.5">
               <Users size={20} className="text-gold" />
-              <p className="text-sm">Inviter des collaborateurs</p>
-              <span className="badge ml-auto bg-gold-bright/20 text-gold">V11</span>
+              <p className="text-sm">Équipe et collaborateurs</p>
+              <Link href="/equipe" className="ml-auto text-sm font-semibold text-gold hover:underline">Gérer</Link>
             </div>
           </div>
         </section>

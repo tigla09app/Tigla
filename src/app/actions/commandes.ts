@@ -2,6 +2,7 @@
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { getContexte } from '@/lib/session';
+import { lisible } from '@/lib/permissions';
 import { estUuid } from '@/lib/clients';
 import { PRIORITES, TYPES_VETEMENT } from '@/lib/commandes';
 import { STATUT } from '@/lib/statuts';
@@ -51,9 +52,9 @@ export async function enregistrerCommande(_: FormState, fd: FormData): Promise<F
 
   if (!id) {
     const { data: cmd, error } = await supabase.from('commandes').insert({ ...champs, atelier_id: atelierId, client_id: clientId }).select('id').single();
-    if (error || !cmd) return { error: 'Création impossible : ' + (error?.message ?? 'erreur inconnue') };
+    if (error || !cmd) return { error: 'Création impossible : ' + (lisible(error?.message) ?? 'erreur inconnue') };
     const { error: e2 } = await supabase.from('vetements').insert(vetements.map((v) => ({ type: v.type, libelle: v.libelle, complexite: v.complexite, temps_estime_heures: v.temps_estime_heures, atelier_id: atelierId, commande_id: cmd.id })));
-    if (e2) return { error: 'Les vêtements n’ont pas pu être enregistrés : ' + e2.message };
+    if (e2) return { error: 'Les vêtements n’ont pas pu être enregistrés : ' + lisible(e2.message) };
     revalidatePath('/commandes'); revalidatePath('/tableau-de-bord');
     redirect(`/commandes/${cmd.id}?nouvelle=1`);
   }
@@ -61,7 +62,7 @@ export async function enregistrerCommande(_: FormState, fd: FormData): Promise<F
   const { data: actuelle, error: e0 } = await supabase.from('commandes').select('id, statut').eq('id', id).maybeSingle();
   if (e0 || !actuelle) return { error: 'Commande introuvable.' };
   const { error: e1 } = await supabase.from('commandes').update(champs).eq('id', id);
-  if (e1) return { error: 'Modification impossible : ' + e1.message };
+  if (e1) return { error: 'Modification impossible : ' + lisible(e1.message) };
 
   const { data: existants } = await supabase.from('vetements').select('id').eq('commande_id', id);
   const garder = new Set(vetements.filter((v) => v.id).map((v) => v.id));
@@ -115,7 +116,7 @@ export async function ajouterElement(d: Element): Promise<{ error?: string }> {
     quantite: d.type === 'tissu' ? (d.quantite ?? '').trim().slice(0, 40) || null : null,
     origine: d.type === 'tissu' && (d.origine === 'client' || d.origine === 'atelier') ? d.origine : null,
   });
-  if (error) return { error: 'Enregistrement impossible : ' + error.message };
+  if (error) return { error: 'Enregistrement impossible : ' + lisible(error.message) };
   revalidatePath(`/commandes/${d.commande_id}`);
   return {};
 }

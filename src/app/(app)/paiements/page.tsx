@@ -10,9 +10,10 @@ export const metadata: Metadata = { title: 'Paiements' };
 const VUES = [{ cle: 'dus', label: 'À encaisser' }, { cle: 'regles', label: 'Réglées' }, { cle: 'historique', label: 'Historique des versements' }];
 
 export default async function Page({ searchParams }: { searchParams: { vue?: string } }) {
-  const { supabase, membre, droits } = await getContexte();
+  const { supabase, membre, droits, permissions } = await getContexte();
   if (!membre) return null;
   if (droits.fonctionnalites.paiements === false) return <><h1 className="mb-6 text-3xl font-bold md:text-4xl">Paiements</h1><Verrouille titre="Le suivi des paiements n’est pas inclus dans votre formule" /></>;
+  if (!permissions.paiements) return <><h1 className="mb-6 text-3xl font-bold md:text-4xl">Paiements</h1><Verrouille sansBouton titre="Accès aux paiements non autorisé" texte="Votre rôle ne donne pas accès aux paiements. Demandez au responsable de l’atelier de vous l’accorder." /></>;
   const vue = VUES.some((v) => v.cle === searchParams.vue) ? searchParams.vue! : 'dus';
   const debutMois = aujourdhui().slice(0, 8) + '01';
 
