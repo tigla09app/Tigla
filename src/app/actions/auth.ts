@@ -23,6 +23,7 @@ function traduire(msg: string) {
   if (m.includes('rate limit') || m.includes('too many')) return 'Trop de tentatives. Patientez quelques minutes avant de réessayer.';
   if (m.includes('same password') || m.includes('different from the old')) return 'Choisissez un mot de passe différent de l’ancien.';
   if (m.includes('session missing') || m.includes('not authenticated')) return 'Ce lien n’est plus valide. Demandez un nouveau lien de réinitialisation.';
+  if (m.includes('error sending') || m.includes('smtp')) return 'L’email n’a pas pu être envoyé pour le moment. Réessayez dans quelques minutes ou contactez-nous.';
   if (m.includes('invalid email')) return 'Cette adresse email n’est pas valide.';
   return msg;
 }

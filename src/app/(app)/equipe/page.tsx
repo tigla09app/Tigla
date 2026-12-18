@@ -2,7 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { UserPlus } from 'lucide-react';
 import { getContexte } from '@/lib/session';
-import { baseSite, annulerInvitation, modifierMembre } from '@/app/actions/equipe';
+import { annulerInvitation, modifierMembre } from '@/app/actions/equipe';
+import { baseSite } from '@/lib/site';
+import { messageInvitation } from '@/lib/invitation';
 import { ActionForm } from '@/components/ActionForm';
 import { CasesPermissions, InviterForm, PartageLien } from '@/components/EquipeUi';
 import { SubmitButton } from '@/components/ui';
@@ -13,7 +15,7 @@ import { dateLongue } from '@/lib/commandes';
 export const metadata: Metadata = { title: 'Équipe' };
 
 export default async function Page() {
-  const { supabase, membre, permissions, droits, user } = await getContexte();
+  const { supabase, membre, permissions, droits, user, profil } = await getContexte();
   if (!membre) return null;
   const [{ data, error }, inv] = await Promise.all([
     supabase.rpc('liste_equipe'),
@@ -82,7 +84,7 @@ export default async function Page() {
                   <li key={i.id} className="rounded-xl border border-line p-4">
                     <div className="flex flex-wrap items-center gap-2"><span className="font-semibold">{i.email}</span><span className="badge bg-surface2 text-muted">{ROLES_EQUIPE[i.role]}</span></div>
                     <p className="mb-3 mt-1 text-xs text-muted">Valable jusqu’au {dateLongue(i.expire_le.slice(0, 10))}</p>
-                    <PartageLien lien={`${base}/invitation/${i.jeton}`} message={`Bonjour, vous êtes invité(e) à rejoindre l’atelier « ${membre.atelier.nom} » sur Tiigla. Ouvrez ce lien pour accepter : ${base}/invitation/${i.jeton}`} />
+                    <PartageLien lien={`${base}/invitation/${i.jeton}`} email={i.email} message={messageInvitation(profil?.nom_complet || '', membre.atelier.nom, `${base}/invitation/${i.jeton}`)} />
                     <ActionForm action={annulerInvitation} className="mt-3" confirmation={{ titre: 'Annuler cette invitation ?', message: 'Le lien ne fonctionnera plus.', confirmer: 'Annuler l’invitation' }}><input type="hidden" name="id" value={i.id} /><SubmitButton className="btn btn-ghost py-2 text-danger">Annuler l’invitation</SubmitButton></ActionForm>
                   </li>
                 ))}

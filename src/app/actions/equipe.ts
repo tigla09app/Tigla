@@ -1,18 +1,18 @@
 'use server';
-import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { getContexte } from '@/lib/session';
 import { estUuid } from '@/lib/clients';
 import { lisible } from '@/lib/permissions';
+import { baseSite } from '@/lib/site';
+import { messageInvitation } from '@/lib/invitation';
 
-export type EquipeState = { error?: string; success?: string; lien?: string; message?: string } | null;
+export type EquipeState = { error?: string; success?: string; lien?: string; message?: string; email?: string } | null;
 const txt = (fd: FormData, k: string) => String(fd.get(k) ?? '').trim();
 const droitsDe = (fd: FormData) => ({
   clients_ecriture: fd.get('clients_ecriture') === 'on', commandes_ecriture: fd.get('commandes_ecriture') === 'on',
   avancement: fd.get('avancement') === 'on', paiements: fd.get('paiements') === 'on',
 });
-export const baseSite = () => process.env.NEXT_PUBLIC_SITE_URL || headers().get('origin') || 'https://tigla.vercel.app';
 
 export async function creerInvitation(_: EquipeState, fd: FormData): Promise<EquipeState> {
   const { supabase, membre, permissions, profil } = await getContexte();
@@ -22,10 +22,7 @@ export async function creerInvitation(_: EquipeState, fd: FormData): Promise<Equ
   if (error) return { error: lisible(error.message).includes('does not exist') ? 'Exécutez la migration 014 sur Supabase.' : lisible(error.message) };
   revalidatePath('/equipe');
   const lien = `${baseSite()}/invitation/${data}`;
-  return {
-    success: 'Invitation créée. Envoyez le lien à la personne : il est valable 7 jours.', lien,
-    message: `Bonjour, ${profil?.nom_complet || 'le responsable'} vous invite à rejoindre l’atelier « ${membre.atelier.nom} » sur Tiigla. Ouvrez ce lien pour accepter : ${lien}`,
-  };
+  return { success: 'Invitation créée. Envoyez le lien à la personne : il est valable 7 jours.', lien, email: txt(fd, 'email').toLowerCase(), message: messageInvitation(profil?.nom_complet || '', membre.atelier.nom, lien) };
 }
 
 export async function annulerInvitation(_: EquipeState, fd: FormData): Promise<EquipeState> {

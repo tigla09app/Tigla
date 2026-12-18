@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useFormState } from 'react-dom';
-import { Copy, MessageCircle } from 'lucide-react';
+import { Copy, Mail, MessageCircle, Share2 } from 'lucide-react';
 import { accepterInvitation, creerInvitation, type EquipeState } from '@/app/actions/equipe';
 import { Field, Notice, SubmitButton } from '@/components/ui';
 import { useDialogues } from '@/components/Dialogues';
@@ -23,16 +23,21 @@ export function CasesPermissions({ valeurs = DEFAUT_COLLABORATEUR }: { valeurs?:
   );
 }
 
-/** Boutons pour envoyer un lien d'invitation. */
-export function PartageLien({ lien, message }: { lien: string; message: string }) {
+/** Lien d'invitation cliquable, avec copie, WhatsApp, email et partage du téléphone. */
+export function PartageLien({ lien, message, email }: { lien: string; message: string; email?: string }) {
   const { toast } = useDialogues();
-  async function copier() { try { await navigator.clipboard.writeText(lien); toast('succes', 'Lien copié.'); } catch { toast('erreur', 'Copie impossible : sélectionnez le lien à la main.'); } }
+  const [partage, setPartage] = useState(false);
+  useEffect(() => { setPartage(typeof navigator !== 'undefined' && typeof (navigator as any).share === 'function'); }, []);
+  async function copier() { try { await navigator.clipboard.writeText(lien); toast('succes', 'Lien copié.'); } catch { toast('erreur', 'Copie impossible : touchez le lien pour l’ouvrir puis copiez-le.'); } }
+  async function partager() { try { await (navigator as any).share({ title: 'Invitation Tiigla', text: message }); } catch {} }
   return (
     <div className="space-y-3">
-      <input readOnly value={lien} onFocus={(e) => e.currentTarget.select()} className="input font-mono text-xs" aria-label="Lien d’invitation" />
+      <a href={lien} target="_blank" rel="noopener noreferrer" className="block break-all rounded-xl border border-line bg-surface2 p-3 text-sm font-medium text-gold underline underline-offset-4">{lien}</a>
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={copier} className="btn btn-secondary"><Copy size={16} />Copier le lien</button>
-        <a href={lienWhatsApp(null, message)} target="_blank" rel="noopener noreferrer" className="btn bg-[#1faa59] text-white hover:brightness-110"><MessageCircle size={16} />Envoyer par WhatsApp</a>
+        <a href={lienWhatsApp(null, message)} target="_blank" rel="noopener noreferrer" className="btn bg-[#1faa59] text-white hover:brightness-110"><MessageCircle size={16} />WhatsApp</a>
+        <a href={`mailto:${email ?? ''}?subject=${encodeURIComponent('Invitation à rejoindre un atelier sur Tiigla')}&body=${encodeURIComponent(message)}`} className="btn btn-secondary"><Mail size={16} />Email</a>
+        {partage && <button type="button" onClick={partager} className="btn btn-secondary"><Share2 size={16} />Partager…</button>}
       </div>
     </div>
   );
@@ -55,7 +60,7 @@ export function InviterForm({ bloque }: { bloque: boolean }) {
       </div>
       {role === 'collaborateur' && <CasesPermissions />}
       <SubmitButton className="btn btn-primary">Créer l’invitation</SubmitButton>
-      {state?.lien && <div className="rounded-xl border border-success/30 bg-success/5 p-4"><p className="mb-3 text-sm font-semibold">Lien à envoyer :</p><PartageLien lien={state.lien} message={state.message ?? state.lien} /></div>}
+      {state?.lien && <div className="rounded-xl border border-success/30 bg-success/5 p-4"><p className="mb-3 text-sm font-semibold">Lien à envoyer :</p><PartageLien lien={state.lien} email={state.email} message={state.message ?? state.lien} /></div>}
     </form>
   );
 }
