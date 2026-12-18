@@ -3,6 +3,7 @@ import { Camera, Ruler, Wallet } from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { Credit } from '@/components/Credit';
+import { LiensLegaux } from '@/components/PublicShell';
 
 const points = [
   { Icon: Ruler, t: 'Les mesures retrouvées en un instant, avec leur historique.' },
@@ -37,6 +38,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div className="w-full max-w-md">
           <Link href="/" className="mb-10 inline-block lg:hidden" aria-label="Accueil Tiigla"><Logo size={40} /></Link>
           {children}
+          <LiensLegaux className="mt-10 justify-center text-xs text-muted" />
         </div>
       </main>
     </div>

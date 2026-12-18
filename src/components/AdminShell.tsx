@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BarChart3, Building2, CreditCard, History, LifeBuoy, LogOut, Megaphone, Settings, ShieldCheck, Sliders, Users, ArrowLeftRight } from 'lucide-react';
+import { BarChart3, Building2, CreditCard, History, LifeBuoy, LogOut, Mail, Megaphone, Settings, ShieldCheck, Sliders, Users, ArrowLeftRight } from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { ConfirmForm } from '@/components/ConfirmForm';
@@ -14,6 +14,7 @@ const LIENS = [
   { href: '/admin/formules', label: 'Formules', icon: Sliders },
   { href: '/admin/annonces', label: 'Annonces', icon: Megaphone },
   { href: '/admin/assistance', label: 'Assistance', icon: LifeBuoy },
+  { href: '/admin/messages', label: 'Messages', icon: Mail },
   { href: '/admin/journal', label: 'Journal', icon: History },
   { href: '/admin/equipe', label: 'Équipe', icon: Users },
   { href: '/admin/reglages', label: 'Réglages', icon: Settings },

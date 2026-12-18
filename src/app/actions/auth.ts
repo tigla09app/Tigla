@@ -22,6 +22,7 @@ function traduire(msg: string) {
   if (m.includes('at least')) return 'Le mot de passe doit contenir au moins 8 caractères.';
   if (m.includes('rate limit') || m.includes('too many')) return 'Trop de tentatives. Patientez quelques minutes avant de réessayer.';
   if (m.includes('same password') || m.includes('different from the old')) return 'Choisissez un mot de passe différent de l’ancien.';
+  if (m.includes('session missing') || m.includes('not authenticated')) return 'Ce lien n’est plus valide. Demandez un nouveau lien de réinitialisation.';
   if (m.includes('invalid email')) return 'Cette adresse email n’est pas valide.';
   return msg;
 }
@@ -37,6 +38,7 @@ export async function signUp(_: FormState, fd: FormData): Promise<FormState> {
   const password = String(fd.get('password') ?? '');
   if (password.length < 8) return { error: 'Le mot de passe doit contenir au moins 8 caractères.' };
   if (password !== String(fd.get('confirmation') ?? '')) return { error: 'Les deux mots de passe ne sont pas identiques.' };
+  if (fd.get('accepte') !== 'on') return { error: 'Vous devez accepter les conditions d’utilisation et la politique de confidentialité.' };
 
   const supabase = createClient();
   const { data, error } = await supabase.auth.signUp({

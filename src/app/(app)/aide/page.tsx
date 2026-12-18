@@ -3,6 +3,7 @@ import { Mail, MessageCircle, Phone } from 'lucide-react';
 import { getContexte } from '@/lib/session';
 import { AideForm } from '@/components/AideForm';
 import { lienWhatsApp } from '@/lib/whatsapp';
+import { LiensLegaux } from '@/components/PublicShell';
 
 export const metadata: Metadata = { title: 'Aide et assistance' };
 
@@ -46,6 +47,7 @@ export default async function Page() {
           )}
         </section>
       </div>
+      <LiensLegaux className="mt-8 text-muted" />
     </>
   );
 }

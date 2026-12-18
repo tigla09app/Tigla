@@ -3,6 +3,7 @@ import { Bell, CalendarDays, Camera, Check, Ruler, Scissors, ShieldCheck, Smartp
 import { Logo } from '@/components/Logo';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { Credit } from '@/components/Credit';
+import { LiensLegaux } from '@/components/PublicShell';
 
 const etapes = ['Nouvelle', 'Confection', 'Essayage', 'Prête', 'Livrée'];
 
@@ -117,6 +118,7 @@ export default function Accueil() {
       <footer className="bg-night text-white">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-5 py-10 text-center sm:flex-row sm:text-left">
           <Logo size={34} />
+          <LiensLegaux className="justify-center text-white/70" />
           <p className="text-sm text-white/60">© 2026 Tiigla · <Credit /></p>
         </div>
       </footer>

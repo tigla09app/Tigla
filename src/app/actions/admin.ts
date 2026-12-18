@@ -95,3 +95,8 @@ export async function actionEquipeRetirer(_: FormState, fd: FormData): Promise<F
   const id = txt(fd, 'user'); if (!estUuid(id)) return { error: 'Compte introuvable.' };
   return appel('admin_equipe_retirer', { p_user: id }, 'Accès retiré.', ['/admin/equipe']);
 }
+
+export async function actionMessageTraite(_: FormState, fd: FormData): Promise<FormState> {
+  const id = txt(fd, 'id'); if (!estUuid(id)) return { error: 'Message introuvable.' };
+  return appel('admin_message_traiter', { p_id: id, p_traite: txt(fd, 'traite') === '1' }, 'Message mis à jour.', ['/admin/messages']);
+}

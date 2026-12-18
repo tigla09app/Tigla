@@ -34,16 +34,21 @@ export function SignupForm({ suite }: { suite?: string }) {
       <Field label="Adresse email" name="email" type="email" required autoComplete="email" placeholder="vous@exemple.com" />
       <PasswordField autoComplete="new-password" hint="Au moins 8 caractères." />
       <PasswordField label="Confirmer le mot de passe" name="confirmation" autoComplete="new-password" />
+      <label className="flex cursor-pointer items-start gap-3 text-sm text-muted">
+        <input type="checkbox" name="accepte" required className="mt-1 h-4 w-4 shrink-0 accent-[#d9a94d]" />
+        <span>J’accepte les <Link href="/conditions" target="_blank" className="font-semibold text-gold underline">conditions d’utilisation</Link> et la <Link href="/confidentialite" target="_blank" className="font-semibold text-gold underline">politique de confidentialité</Link>.</span>
+      </label>
       <SubmitButton>Créer mon compte</SubmitButton>
     </form>
   );
 }
 
-export function ForgotForm() {
+export function ForgotForm({ erreur }: { erreur?: string }) {
   const [state, action] = useFormState(forgotPassword, null);
+  const lienInvalide = erreur === 'lien' ? { error: 'Ce lien est expiré ou a déjà été utilisé. Demandez-en un nouveau ci-dessous.' } : null;
   return (
     <form action={action} className="space-y-5">
-      <Notice state={state} />
+      <Notice state={state ?? lienInvalide} />
       <Field label="Adresse email" name="email" type="email" required autoComplete="email" placeholder="vous@exemple.com" />
       <SubmitButton>Envoyer le lien</SubmitButton>
     </form>

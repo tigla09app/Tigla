@@ -95,3 +95,10 @@ a, button, summary, label, select { touch-action: manipulation; }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* Mise en forme des pages juridiques */
+.legal p { margin-top: 0.9rem; line-height: 1.8; }
+.legal ul { margin-top: 0.9rem; list-style: disc; padding-left: 1.3rem; }
+.legal li { margin-top: 0.45rem; line-height: 1.7; }
+.legal strong { font-weight: 600; color: rgb(var(--ink)); }
+.legal a { color: rgb(var(--gold)); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
