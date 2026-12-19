@@ -46,7 +46,7 @@ export default async function Page() {
                 <ActionForm action={modifierMembre} className="mt-4 space-y-4 border-t border-line pt-4">
                   <input type="hidden" name="id" value={m.membre_id} /><input type="hidden" name="actif" value={m.actif ? '1' : '0'} />
                   <div className="max-w-xs"><label className="label" htmlFor={`r-${m.membre_id}`}>Rôle</label><select id={`r-${m.membre_id}`} name="role" defaultValue={m.role} className="input"><option value="collaborateur">Collaborateur</option><option value="gestionnaire">Gestionnaire (tous les droits de travail)</option></select></div>
-                  <CasesPermissions valeurs={m.permissions} />
+                  <CasesPermissions valeurs={m.permissions ?? {}} />
                   <div className="flex flex-wrap gap-2"><SubmitButton className="btn btn-night">Enregistrer les droits</SubmitButton></div>
                 </ActionForm>
               ) : <p className="mt-3 text-sm text-muted">Peut : {LIBELLES_PERMISSIONS.filter(([k]) => m.permissions?.[k]).map(([, t]) => t.toLowerCase()).join(', ') || 'consulter les dossiers'}.</p>

@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useFormState } from 'react-dom';
 import { Copy, Mail, MessageCircle, Share2 } from 'lucide-react';
 import { accepterInvitation, creerInvitation, type EquipeState } from '@/app/actions/equipe';
